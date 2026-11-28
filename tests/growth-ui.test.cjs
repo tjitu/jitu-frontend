@@ -23,7 +23,7 @@ const render=(Component,value)=>renderToStaticMarkup(React.createElement(Compone
 test('social modal renders exact default copy, required input and external safe links',()=>{
  const html=render(SocialEngagementModal,flow());
  for(const text of ['Daftar Tryout Gratis','Lengkapi persyaratan berikut.','Follow Instagram @jituptn','Like &amp; tag 3 teman di postingan tryout',
-  'Share ke Instagram Story &amp; mention @jituptn','Username Instagram','usernamekamu','Gunakan akun Instagram yang sama.','Pendaftaranmu akan diverifikasi terlebih dahulu.'])assert.ok(html.includes(text),text);
+  'Share ke Instagram Story &amp; mention @jituptn','Username Instagram','usernamekamu','Gunakan akun Instagram yang sama.','Pendaftaranmu akan diverifikasi terlebih dahulu, pastikan data VALID.'])assert.ok(html.includes(text),text);
  assert.equal((html.match(/target="_blank"/g)||[]).length,3);assert.ok(html.includes('noopener noreferrer'));
  assert.match(html,/<button[^>]+disabled/);assert.equal((html.match(/type="checkbox"/g)||[]).length,3);
 });

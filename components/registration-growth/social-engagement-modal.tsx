@@ -32,11 +32,13 @@ export function SocialEngagementModal({ flow, open }: { flow: ReturnType<typeof 
                 value={flow.username} onChange={event => flow.setUsername(event.target.value.replace(/^@/, '').toLowerCase())}
                 aria-describedby="growth-instagram-help" />
             </div>
-            <p id="growth-instagram-help" className="text-xs text-text-muted">Gunakan akun Instagram yang sama.</p>
           </div>
         </fieldset>
-        {config.items.community?.enabled && <p className="text-xs text-text-muted">Pastikan nomor HP sama seperti di bio.</p>}
-        {config.manualVerification && <p className="text-xs text-text-muted">Pendaftaranmu akan diverifikasi terlebih dahulu.</p>}
+        <p id="growth-instagram-help" className="text-xs leading-relaxed text-text-muted">
+          Gunakan akun Instagram yang sama.{' '}
+          {config.items.community?.enabled && <>Pastikan nomor HP sama seperti di bio.{' '}</>}
+          {config.manualVerification && <strong className="font-semibold text-text">Pendaftaranmu akan diverifikasi terlebih dahulu, pastikan data VALID.</strong>}
+        </p>
         {flow.state?.registrationClosed && <p role="alert" className="text-sm text-danger-text">Masa pendaftaran tryout sudah berakhir.</p>}
         {flow.error && <div role="alert" className="text-sm text-danger-text">{flow.error} <button type="button" className="underline" onClick={flow.reload}>Muat ulang</button></div>}
         <Button type="submit" variant="primary" className="w-full" disabled={!flow.ready || flow.busy}>
