@@ -60,3 +60,5 @@ jitu-frontend/
 * Shop payment reconciliation uses `lib/midtrans-server.ts`; `lib/free-voucher-payment.ts` handles atomic free-voucher redemption.
 
 * **Registration growth**: `components/registration-growth/` owns shared social/outcome modals, state polling and form hook. `lib/growth/` owns contracts/client events/labels; `lib/server/growth-*` owns private PostgreSQL access/status. Next `tryout/[id]/growth` and `/events` routes integrate with existing registration and Dashboard/catalog/detail. See `docs/registration-growth.md` and `npm run test:growth`.
+
+* Free registration now collects WhatsApp/contact email/school first; blank campaign requires follow + community, campaign mode retains follow + campaign tasks. One mutable Main DB `TryoutGrowthSettings` destination is edited through Team `tryout-growth/settings`; contact snapshots and independent community review preserve privacy/audit. See `docs/registration-growth.md`.

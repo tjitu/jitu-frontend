@@ -4,14 +4,16 @@ import { toast } from 'sonner';
 import { BACKEND_URL } from '@/lib/api';
 import { fetchGrowthState, notifyGrowthChanged, trackGrowth } from '@/lib/growth/client';
 import { normalizeInstagram, validInstagram, type GrowthState, type SocialItem } from '@/lib/growth/types';
+import { emptyParticipantDetails, normalizeWhatsApp, validParticipantDetails } from '@/lib/growth/participant-details';
 
-type Stage = 'loading' | 'legacy' | 'social' | 'outcome' | 'error';
+type Stage = 'loading' | 'legacy' | 'profile' | 'social' | 'outcome' | 'error';
 export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, onChanged }: {
   tryoutId: string; userId: string | undefined; open: boolean; cost: number; onClose: () => void; onChanged?: () => void;
 }) {
   const [state, setState] = useState<GrowthState | null>(null), [stage, setStage] = useState<Stage>('loading');
   const [username, setUsername] = useState('');
-  const [checks, setChecks] = useState<Record<SocialItem, boolean>>({ follow: false, likeTag: false, story: false });
+  const [checks, setChecks] = useState<Record<SocialItem, boolean>>({ follow: false, likeTag: false, story: false, community: false });
+  const [participantDetails, setParticipantDetails] = useState(emptyParticipantDetails);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0);
   const busyRef = useRef(false), changed = useRef(false), requestKey = useRef(''), sessionId = useRef('');
   const clicked = useRef(false);
@@ -25,20 +27,25 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
     fetchGrowthState(tryoutId, controller.signal).then(value => {
       if (controller.signal.aborted) return;
       setState(value);
+      setParticipantDetails(value.participantDetails ?? emptyParticipantDetails);
       setUsername(value.verification?.instagramUsername ?? '');
-      setChecks({ follow: Boolean(value.verification?.submittedChecklist.follow), likeTag: Boolean(value.verification?.submittedChecklist.likeTag), story: Boolean(value.verification?.submittedChecklist.story) });
+      setChecks({ follow: Boolean(value.verification?.submittedChecklist.follow), likeTag: Boolean(value.verification?.submittedChecklist.likeTag), story: Boolean(value.verification?.submittedChecklist.story), community: Boolean(value.verification?.submittedChecklist.community) });
       if (storageKey && (!value.verification || value.verification.status === 'REJECTED')) {
         try {
-          const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as { username?: string; checks?: Partial<Record<SocialItem, boolean>> } | null;
-          if (saved) { setUsername(saved.username ?? ''); setChecks({ follow: Boolean(saved.checks?.follow), likeTag: Boolean(saved.checks?.likeTag), story: Boolean(saved.checks?.story) }); }
+          const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as { username?: string; checks?: Partial<Record<SocialItem, boolean>>; participantDetails?: typeof emptyParticipantDetails; communityVersion?: number } | null;
+          if (saved) {
+            setUsername(saved.username ?? '');
+            setChecks({ follow: Boolean(saved.checks?.follow), likeTag: Boolean(saved.checks?.likeTag), story: Boolean(saved.checks?.story), community: saved.communityVersion === value.communityVersion && Boolean(saved.checks?.community) });
+            if (saved.participantDetails) setParticipantDetails(saved.participantDetails);
+          }
         } catch { /* Form still works when browser storage is unavailable. */ }
       }
       const active = value.config.enabled || value.config.community.enabled || value.config.prize.enabled || Boolean(value.verification);
       if (active && !value.exempt && cost <= 0) { trackGrowth(tryoutId, sessionId.current, 'registration_button_clicked'); clicked.current = true; }
       if (value.exempt) setStage('legacy');
-      else if (value.verification?.status === 'REJECTED') setStage(value.config.enabled ? 'social' : 'legacy');
+      else if (value.verification?.status === 'REJECTED') setStage('profile');
       else if (value.verification) setStage('outcome');
-      else setStage(!value.exempt && value.config.enabled && cost <= 0 && !value.isRegistered ? 'social' : 'legacy');
+      else setStage(cost <= 0 && !value.isRegistered ? 'profile' : 'legacy');
     }).catch(cause => { if (!controller.signal.aborted) { setError(cause instanceof Error ? cause.message : 'Pendaftaran belum dapat dimuat.'); setStage('error'); } });
     return () => controller.abort();
   }, [open, tryoutId, storageKey, cost, retry]);
@@ -50,10 +57,10 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
     return () => window.removeEventListener('pagehide', leave);
   }, [open, stage, tryoutId]);
   useEffect(() => {
-    if (open && stage === 'social' && storageKey) {
-      try { sessionStorage.setItem(storageKey, JSON.stringify({ username, checks })); } catch { /* Optional browser storage. */ }
+    if (open && (stage === 'profile' || stage === 'social') && storageKey) {
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ username, checks, participantDetails, communityVersion: state?.communityVersion })); } catch { /* Optional browser storage. */ }
     }
-  }, [open, stage, storageKey, username, checks]);
+  }, [open, stage, storageKey, username, checks, participantDetails, state?.communityVersion]);
   useEffect(() => {
     if (!open || state?.verification?.status !== 'PENDING_VERIFICATION') return;
     const timer = setInterval(() => {
@@ -83,6 +90,8 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: 'FREE', expectedSolutionPrice: state.solutionPrice ?? cost, growth: {
           instagramUsername: normalizeInstagram(username), checklist: checks, configVersion: state.configVersion,
+          communityVersion: state.communityVersion,
+          participantDetails: { phoneNumber: normalizeWhatsApp(participantDetails.phoneNumber), email: participantDetails.email.trim().toLowerCase(), school: participantDetails.school.trim() },
           version: state.verification?.version, requestKey: requestKey.current, sessionId: sessionId.current,
         } }),
       });
@@ -94,21 +103,21 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Pendaftaran gagal. Coba lagi.'); }
     finally { busyRef.current = false; setBusy(false); }
   }
-  const ready = Boolean(state && !state.registrationClosed && (Object.keys(state.config.items) as SocialItem[]).every(key =>
-    !state.config.items[key].enabled || !state.config.items[key].required || checks[key]) &&
-    (state.config.manualVerification ? validInstagram(username) : !username || validInstagram(username)));
+  const participantReady = validParticipantDetails(participantDetails);
+  const ready = Boolean(state && participantReady && !state.registrationClosed && (Object.keys(state.config.items) as SocialItem[]).every(key =>
+    !state.config.items[key]?.enabled || !state.config.items[key]?.required || checks[key]) && validInstagram(username) &&
+    (!state.config.items.community?.enabled || state.config.community.url));
   function free(legacy: () => void) {
     if (!state) return;
     if (state.exempt || (state.isRegistered && !state.verification)) { legacy(); return; }
     if (!clicked.current && (state.config.enabled || state.config.community.enabled || state.config.prize.enabled)) {
       trackGrowth(tryoutId, sessionId.current, 'registration_button_clicked'); clicked.current = true;
     }
-    if (state.config.enabled) setStage('social');
-    else if (state.config.community.enabled || state.config.prize.enabled || state.verification) void submit();
-    else legacy();
+    setStage('profile');
   }
-  return { state, stage, username, setUsername, checks, setChecks, error, busy, ready, submit, close, free,
+  return { state, stage, username, setUsername, checks, setChecks, participantDetails, setParticipantDetails, participantReady,
+    continueToRequirements: () => { if (participantReady) setStage('social'); }, backToDetails: () => setStage('profile'), error, busy, ready, submit, close, free,
     reload: () => setRetry(value => value + 1), resubmit: () => { requestKey.current = crypto.randomUUID(); setError('');
-      if (state?.config.enabled) setStage('social'); else void submit(); },
+      setStage('profile'); },
     track: (event: string, link?: string) => trackGrowth(tryoutId, sessionId.current, event, link) };
 }

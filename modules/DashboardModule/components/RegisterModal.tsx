@@ -3,6 +3,7 @@ import React from "react";
 import { useSession } from '@/lib/auth-client';
 import { useRegistrationGrowth } from '@/components/registration-growth/use-registration-growth';
 import { SocialEngagementModal } from '@/components/registration-growth/social-engagement-modal';
+import { ParticipantDetailsModal } from '@/components/registration-growth/participant-details-modal';
 import { RegistrationOutcomeModal } from '@/components/registration-growth/registration-outcome-modal';
 import Image from "next/image";
 import Link from "next/link";
@@ -66,6 +67,7 @@ export function RegisterModal({
 
   const displayCost = tokenCost ?? 0;
 
+  if (flow.state?.tryoutId === tryoutId && flow.stage === 'profile') return <ParticipantDetailsModal flow={flow} open={isOpen} />;
   if (flow.state?.tryoutId === tryoutId && flow.stage === 'social') return <SocialEngagementModal flow={flow} open={isOpen} />;
   if (flow.state?.tryoutId === tryoutId && flow.stage === 'outcome') return <RegistrationOutcomeModal flow={flow} open={isOpen} />;
 

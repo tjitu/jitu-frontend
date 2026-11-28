@@ -34,8 +34,11 @@ test('client cannot bypass free verification by naming zero-price registration P
  const f=await fixture(pool);const response=await register(f,{mode:'PREMIUM',expectedSolutionPrice:0});
  assert.equal(response.status,409);assert.equal((await pool.query('SELECT count(*)::int AS n FROM "TryOutAttempt" WHERE "userId"=$1',[f.user])).rows[0].n,0);
 });
-test('disabled growth preserves legacy free registration and checklist-only flow grants immediate access',async()=>{
+test('existing attempt registration is preserved and checklist-only flow grants immediate access',async()=>{
  const legacy=await fixture(pool,{enabled:false});let response=await register(legacy,{mode:'FREE',expectedSolutionPrice:0});
+ assert.equal(response.status,409);
+ await pool.query('INSERT INTO "TryOutAttempt" (id,"userId",try_out_id,status) VALUES ($1,$2,$3,$4)',[randomUUID(),legacy.user,legacy.tryout,'NOT_STARTED']);
+ response=await register(legacy,{mode:'FREE',expectedSolutionPrice:0});
  assert.equal(response.status,200);let result=await response.json();assert.equal(result.isRegistered,true);assert.ok(result.attemptId);
  const auto=await fixture(pool,{manualVerification:false});response=await register(auto);result=await response.json();
  assert.equal(response.status,200);assert.equal(result.verificationStatus,'APPROVED');assert.equal(result.isRegistered,true);

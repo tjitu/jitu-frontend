@@ -12,6 +12,8 @@ const {SocialEngagementModal}=compile('components/registration-growth/social-eng
 const {RegistrationOutcomeModal}=compile('components/registration-growth/registration-outcome-modal.tsx');
 const {normalizeInstagram,validInstagram}=compile('lib/growth/types.ts');
 const {registrationLabel}=compile('lib/growth/registration-label.ts');
+const {ParticipantDetailsModal}=compile('components/registration-growth/participant-details-modal.tsx');
+const {normalizeWhatsApp,validParticipantDetails}=compile('lib/growth/participant-details.ts');
 const config={enabled:true,manualVerification:true,profileUrl:'https://www.instagram.com/jituptn/',campaignUrl:'https://www.instagram.com/p/example/',
  items:{follow:{enabled:true,required:true},likeTag:{enabled:true,required:true},story:{enabled:true,required:true}},mentionRequired:true,
  prize:{enabled:true,winners:5,type:'Saldo E-Wallet',info:''},community:{enabled:true,url:'https://example.com/community'}};
@@ -48,4 +50,21 @@ test('username accepts optional @ and normalizes case while rejecting malformed 
 test('registration labels preserve pending/rejected status and existing action fallback',()=>{
  assert.equal(registrationLabel('PENDING_VERIFICATION'),'Menunggu Verifikasi');assert.equal(registrationLabel('REJECTED'),'Ajukan Ulang');
  assert.equal(registrationLabel(null,'Daftar Gratis'),'Daftar Gratis');
+});
+
+test('data-first step requests WhatsApp, email and school with a disabled incomplete CTA',()=>{
+ const html=render(ParticipantDetailsModal,flow({participantDetails:{phoneNumber:'',email:'student@test.invalid',school:''},participantReady:false}));
+ for(const text of ['Data Diri Peserta','Nomor WhatsApp','Email','Sekolah','Pastikan nomor HP sama seperti di bio.','Lanjut ke Persyaratan'])assert.ok(html.includes(text),text);
+ assert.match(html,/<button[^>]+disabled[^>]*>Lanjut ke Persyaratan/);
+ assert.equal(normalizeWhatsApp('0812-3456-7890'),'+6281234567890');
+ assert.ok(validParticipantDetails({phoneNumber:'081234567890',email:'student@test.invalid',school:'SMA JITU'}));
+ assert.ok(!validParticipantDetails({phoneNumber:'abc',email:'student@test.invalid',school:'SMA JITU'}));
+});
+test('community mode renders follow and join instructions with mandatory Instagram input',()=>{
+ const value=flow();value.state.config={...config,campaignUrl:'',manualVerification:false,items:{follow:{enabled:true,required:true},likeTag:{enabled:false,required:true},story:{enabled:false,required:true},community:{enabled:true,required:true}}};
+ value.checks={follow:false,community:false,likeTag:false,story:false};
+ const html=render(SocialEngagementModal,value);
+ for(const text of ['Ceklis jika sudah.','Follow Instagram @jituptn','Sudah join Komunitas JITU','Pastikan nomor HP sama seperti di bio.'])assert.ok(html.includes(text),text);
+ assert.ok(!html.includes('Like &amp; tag'));assert.ok(!html.includes('Share ke Instagram Story'));
+ assert.match(html,/<input[^>]+id="growth-instagram"[^>]+required/);assert.equal((html.match(/type="checkbox"/g)||[]).length,2);
 });

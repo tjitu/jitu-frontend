@@ -10,6 +10,7 @@ See `registration-growth.md` for behavior, configuration, migrations, tests and 
 - `app/api/proxy/tryout/[id]/register/route.ts`
 - `app/api/proxy/tryout/[id]/route.ts`
 - `app/api/proxy/tryout/route.ts`
+- `components/registration-growth/participant-details-modal.tsx`
 - `components/registration-growth/registration-outcome-modal.tsx`
 - `components/registration-growth/registration-status.tsx`
 - `components/registration-growth/social-engagement-modal.tsx`
@@ -19,6 +20,7 @@ See `registration-growth.md` for behavior, configuration, migrations, tests and 
 - `lib/api/DashboardApi.ts`
 - `lib/api/tryout.ts`
 - `lib/growth/client.ts`
+- `lib/growth/participant-details.ts`
 - `lib/growth/registration-label.ts`
 - `lib/growth/types.ts`
 - `lib/server/growth-access.ts`
