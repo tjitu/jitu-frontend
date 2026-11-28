@@ -62,6 +62,7 @@ import {
   getDisplayedParticipants,
 } from "@/lib/tryout-display";
 import { HotQuestionsCard } from "./components/HotQuestionsCard";
+import { CommunityBanner } from './components/CommunityBanner';
 import { MilestoneCard } from "./components/MilestoneCard";
 import { AvatarPickerModal } from "../ProfileModule/components/AvatarPickerModal";
 import { getStudentAvatarUrl } from "@/lib/avatar";
@@ -1136,6 +1137,7 @@ const DashboardModule = () => {
       </section>
 
       {/* 4.5 BRAND BANNER: Platform Persiapan UTBK 2027 No. 1 di Indonesia */}
+      <CommunityBanner />
       <section aria-label="Banner JITU UTBK 2027">
         <div className="relative overflow-hidden rounded-xl border border-border bg-white px-6 py-6 sm:px-9 sm:py-7 shadow-2xs">
           <div
