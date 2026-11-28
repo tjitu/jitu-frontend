@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Clock3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { fetchGrowthState } from '@/lib/growth/client';
 import type { GrowthState, VerificationStatus } from '@/lib/growth/types';
@@ -32,7 +33,7 @@ export function RegistrationStatus({ tryoutId, onOpen, onChanged }: { tryoutId: 
   if (!state?.verification) return null;
   const status = state.verification.status;
   return <section className="space-y-2 rounded-xl border border-border bg-surface p-4" aria-live="polite">
-    <h2 className="text-sm font-semibold text-text">{status === 'PENDING_VERIFICATION' ? 'Menunggu Verifikasi' : status === 'REJECTED' ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</h2>
+    <h2 className="flex items-center gap-2 text-sm font-semibold text-text">{status === 'PENDING_VERIFICATION' && <Clock3 className="size-4 shrink-0 text-primary" aria-hidden="true" />}<span>{status === 'PENDING_VERIFICATION' ? 'Menunggu Verifikasi' : status === 'REJECTED' ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</span></h2>
     {status === 'PENDING_VERIFICATION' && <Button variant="outline" size="sm" onClick={onOpen}>Menunggu Verifikasi</Button>}
     {status === 'REJECTED' && <><ul className="list-disc space-y-1 pl-4 text-sm text-text-body">{state.verification.rejectionReasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       <Button variant="primary" size="sm" disabled={state.registrationClosed} onClick={onOpen}>Ajukan Ulang</Button></>}

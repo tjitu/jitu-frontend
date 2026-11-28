@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import type { SocialItem } from '@/lib/growth/types';
 import type { useRegistrationGrowth } from './use-registration-growth';
+import styles from './registration-growth.module.css';
 
 export function SocialEngagementModal({ flow, open }: { flow: ReturnType<typeof useRegistrationGrowth>; open: boolean }) {
   const config = flow.state!.config;
@@ -25,9 +26,9 @@ export function SocialEngagementModal({ flow, open }: { flow: ReturnType<typeof 
           </div>)}
           <div className="space-y-1.5 pt-1">
             <label htmlFor="growth-instagram" className="text-sm font-medium text-text">Username Instagram</label>
-            <div className="flex items-center rounded-lg border border-border bg-surface focus-within:ring-2 focus-within:ring-primary">
+            <div className={`${styles.usernameField} flex items-center rounded-lg border border-border bg-surface`}>
               <span className="pl-3 text-text-muted" aria-hidden="true">@</span>
-              <input id="growth-instagram" className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-2.5 text-sm outline-none" placeholder="usernamekamu"
+              <input id="growth-instagram" className={`${styles.usernameInput} min-w-0 flex-1 rounded-lg bg-transparent px-2 py-2.5 text-sm`} placeholder="usernamekamu"
                 autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={31} required
                 value={flow.username} onChange={event => flow.setUsername(event.target.value.replace(/^@/, '').toLowerCase())}
                 aria-describedby="growth-instagram-help" />

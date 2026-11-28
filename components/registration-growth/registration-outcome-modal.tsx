@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { Trophy } from 'lucide-react';
+import { Clock3, Trophy } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { useRegistrationGrowth } from './use-registration-growth';
@@ -14,7 +14,10 @@ export function RegistrationOutcomeModal({ flow, open }: { flow: ReturnType<type
   useEffect(() => { if (open && !rejected && config.community.enabled) track('community_invitation_viewed'); }, [open, rejected, config.community.enabled]);
   return <Dialog open={open} onOpenChange={value => { if (!value) flow.close(); }}>
     <DialogContent className="sm:max-w-md max-h-dvh overflow-y-auto gap-4 p-5 sm:p-6">
-      <DialogHeader><DialogTitle>{pending ? 'Menunggu Verifikasi' : rejected ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</DialogTitle>
+      <DialogHeader><DialogTitle className="flex items-center gap-2">
+        {pending && <Clock3 className="size-5 shrink-0 text-primary" aria-hidden="true" />}
+        <span>{pending ? 'Menunggu Verifikasi' : rejected ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</span>
+      </DialogTitle>
         <DialogDescription>{pending ? `Pendaftaranmu untuk ${state.tryoutName} telah diterima.` : state.tryoutName}</DialogDescription>
       </DialogHeader>
       {pending && config.items.story.enabled && config.items.story.required && <p className="text-xs text-text-muted">Pastikan Instagram Story masih dapat dilihat.</p>}

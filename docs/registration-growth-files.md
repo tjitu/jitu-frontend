@@ -12,6 +12,7 @@ See `registration-growth.md` for behavior, configuration, migrations, tests and 
 - `app/api/proxy/tryout/route.ts`
 - `components/registration-growth/participant-details-modal.tsx`
 - `components/registration-growth/registration-outcome-modal.tsx`
+- `components/registration-growth/registration-growth.module.css`
 - `components/registration-growth/registration-status.tsx`
 - `components/registration-growth/social-engagement-modal.tsx`
 - `components/registration-growth/use-registration-growth.ts`
