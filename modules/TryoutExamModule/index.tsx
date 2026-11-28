@@ -128,6 +128,9 @@ export default function TryoutExamModule() {
   const endTimeMsRef = useRef<number | null>(null);
   const finishingRef = useRef(false);
   const autosaveTimerRef = useRef<number | null>(null);
+  const exitCountRef = useRef(0);
+  const finishSubtestRef = useRef<((isTimeout?: boolean) => Promise<void>) | null>(null);
+  const [showExitWarning, setShowExitWarning] = useState(false);
 
   const subtestIndex = useMemo(
     () => getSubtestIndex(String(subtestId)),
@@ -551,6 +554,32 @@ export default function TryoutExamModule() {
       setIsSubmittingFinish(false);
     }
   };
+
+  finishSubtestRef.current = finishCurrentSubtest;
+
+  // Exit guard: the first back/exit shows a warning, the second one finishes the subtest.
+  // The guard entry keeps the browser on this page so the back press can be intercepted.
+  const examReady = !isReviewMode && !!examData && !!attemptId;
+  useEffect(() => {
+    if (!examReady) return;
+    const guardState = { tryoutExamGuard: true };
+    window.history.pushState(guardState, "");
+
+    const onPopState = () => {
+      if (finishingRef.current) return;
+      if (exitCountRef.current === 0) {
+        exitCountRef.current = 1;
+        setShowExitWarning(true);
+        window.history.pushState(guardState, "");
+        return;
+      }
+      exitCountRef.current = 2;
+      void finishSubtestRef.current?.(false);
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [examReady]);
 
   // Sync authoritative timer deadline from authenticated endpoint (and on window resume).
   useEffect(() => {
@@ -1290,6 +1319,23 @@ export default function TryoutExamModule() {
               ) : (
                 "Kumpulkan"
               )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Exit warning: shown on the first back/exit press during a subtest */}
+      <Dialog open={showExitWarning} onOpenChange={setShowExitWarning}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>Yakin mau keluar?</DialogTitle>
+            <DialogDescription>
+              Kalau kamu keluar sekali lagi, subtes ini langsung dianggap selesai dan jawabanmu dikumpulkan.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="primary" onClick={() => setShowExitWarning(false)}>
+              Lanjut ngerjain
             </Button>
           </DialogFooter>
         </DialogContent>
