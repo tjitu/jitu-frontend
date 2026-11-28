@@ -73,7 +73,7 @@ export function RegisterModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={value => { if (!value) flow.close(); }}>
-      <DialogContent className="sm:max-w-[440px] p-6 rounded-2xl shadow-modal">
+      <DialogContent className="sm:max-w-[440px] max-h-dvh overflow-y-auto p-6 rounded-2xl shadow-modal">
         {/* Ilustrasi icon pixelated tanpa border */}
         <div className="flex justify-center pt-2 pb-1">
           <Image
@@ -175,16 +175,15 @@ export function RegisterModal({
               variant="primary"
               onClick={() => onConfirm("PREMIUM")}
               disabled={isLoading}
-              className="w-full h-10 text-xs px-5 font-semibold"
+              className="w-full h-auto whitespace-normal text-xs px-5 py-3 font-semibold"
             >
               {isLoading ? "Mendaftarkan…" : (
-                <span className="inline-flex items-center gap-1">
-                  <span>Daftar + Pembahasan</span>
-                  <span className="inline-flex items-center">
-                    ({displayCost}
-                    <PixelCoin size={14} className="ml-1" aria-hidden="true" />
+                <span className="text-center leading-relaxed">
+                  Daftar Premium (Akses Pembahasan + Skor IRT + Rank Nasional){' '}
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap align-middle">
+                    {displayCost}
+                    <PixelCoin size={14} aria-hidden="true" />
                     <span className="sr-only"> coin</span>
-                    )
                   </span>
                 </span>
               )}
