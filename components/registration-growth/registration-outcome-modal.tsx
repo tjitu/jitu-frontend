@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { Trophy } from 'lucide-react';
+import { CircleCheck, Clock3, Trophy } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { useRegistrationGrowth } from './use-registration-growth';
@@ -9,13 +9,18 @@ export function RegistrationOutcomeModal({ flow, open }: { flow: ReturnType<type
   const state = flow.state!;
   const pending = state.verification?.status === 'PENDING_VERIFICATION';
   const rejected = state.verification?.status === 'REJECTED';
+  const approved = state.verification?.status === 'APPROVED' || (!state.verification && state.isRegistered);
   const config = state.config;
   const track = flow.track;
   useEffect(() => { if (open && !rejected && config.community.enabled) track('community_invitation_viewed'); }, [open, rejected, config.community.enabled]);
   return <Dialog open={open} onOpenChange={value => { if (!value) flow.close(); }}>
     <DialogContent className="sm:max-w-md max-h-dvh overflow-y-auto gap-4 p-5 sm:p-6">
-      <DialogHeader><DialogTitle>{pending ? 'Menunggu Verifikasi' : rejected ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</DialogTitle>
-        <DialogDescription>{pending ? `Pendaftaranmu untuk ${state.tryoutName} telah diterima.` : state.tryoutName}</DialogDescription>
+      <DialogHeader className={approved ? 'rounded-lg bg-success-soft p-3 pr-10' : undefined}><DialogTitle className={`flex items-center gap-2 ${approved ? 'text-success-text' : ''}`}>
+        {approved && <CircleCheck className="size-5 shrink-0" aria-hidden="true" />}
+        {pending && <Clock3 className="size-5 shrink-0 text-primary" aria-hidden="true" />}
+        <span>{pending ? 'Menunggu Verifikasi' : rejected ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</span>
+      </DialogTitle>
+        <DialogDescription className={approved ? 'text-success-text' : undefined}>{pending ? `Pendaftaranmu untuk ${state.tryoutName} telah diterima.` : state.tryoutName}</DialogDescription>
       </DialogHeader>
       {pending && config.items.story.enabled && config.items.story.required && <p className="text-xs text-text-muted">Pastikan Instagram Story masih dapat dilihat.</p>}
       {rejected ? <>
