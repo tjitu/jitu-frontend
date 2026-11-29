@@ -14,7 +14,8 @@
     "lint": "eslint",
     "perf:main": "npm run build && node scripts/perf-main.mjs",
     "perf:main:run": "node scripts/perf-main.mjs",
-    "test:tryout-access": "node --test tests/tryout-access.test.cjs tests/tryout-registration-ui.test.cjs tests/tryout-result-counts.test.cjs"
+    "test:tryout-access": "node --test tests/tryout-access.test.cjs tests/tryout-registration-ui.test.cjs tests/tryout-result-counts.test.cjs",
+    "test:leaderboard": "node --test tests/leaderboard-highlight.test.cjs tests/tryout-access.test.cjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",

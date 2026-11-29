@@ -67,8 +67,6 @@ export function TryoutLeaderboardModule() {
     );
   }
 
-  const prizeOn = Boolean(leaderboardData?.prize?.enabled);
-  const winners = leaderboardData?.prize?.winnerCount || 10;
   const totalParticipants =
     leaderboardData?.totalParticipants || tryoutData.participants || 0;
 
@@ -113,7 +111,7 @@ export function TryoutLeaderboardModule() {
         p1={p1}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        winnerCount={prizeOn ? winners : 0}
+        highlightCount={leaderboardData?.highlightCount ?? 10}
       />
     </div>
   );

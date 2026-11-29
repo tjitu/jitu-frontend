@@ -73,3 +73,12 @@ test('upgrade rejects stale prices and unregistered users without a debit',async
  await pool.query('DELETE FROM "TryOutAttempt" WHERE id=$1',[f.attempt]);assert.equal((await spend(f))[0],403);
  assert.equal((await pool.query('SELECT "tokenBalance" FROM "user" WHERE id=$1',[f.user])).rows[0].tokenBalance,10);
 });
+
+
+test('leaderboard returns the configured highlight count independently of disabled prizes',async()=>{
+ const f=await finished(0,true);await ended(f);
+ let [status,data]=await get(ranking,f);assert.equal(status,200);assert.equal(data.highlightCount,10);assert.equal(data.prize.enabled,false);
+ const state=(await pool.query('SELECT lifecycle_state($1) s',[f.tryout])).rows[0].s;
+ await pool.query('SELECT lifecycle_update($1,$2,$3::jsonb)',[f.tryout,'team-admin',JSON.stringify({version:state.version,leaderboardHighlightCount:5})]);
+ [status,data]=await get(ranking,f);assert.equal(status,200);assert.equal(data.highlightCount,5);assert.equal(data.prize.enabled,false);
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Trophy, Search, Medal } from "lucide-react";
+import { Trophy, Search } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,17 +12,18 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { UniversityLogo } from "@/components/UniversityLogo";
-import type { LeaderboardItem } from "@/lib/api/tryout";
+import { LeaderboardRankBadge } from "./LeaderboardRankBadge";
+import type { LeaderboardChoice1, LeaderboardItem } from "@/lib/api/tryout";
 
 interface LeaderboardTableProps {
   items: LeaderboardItem[];
   activeTab: "nasional" | "pilihan1";
   onTabChange: (tab: "nasional" | "pilihan1") => void;
-  p1: any;
+  p1: Pick<LeaderboardChoice1, "uniId" | "acronym" | "university" | "logo"> | null | undefined;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  /** Number of prize winners to highlight (0 hides the highlight). */
-  winnerCount?: number;
+  /** Number of national ranks to highlight, independent of prizes (0 hides the highlight). */
+  highlightCount?: number;
 }
 
 export function LeaderboardTable({
@@ -32,40 +33,8 @@ export function LeaderboardTable({
   p1,
   searchQuery,
   onSearchChange,
-  winnerCount = 0,
+  highlightCount = 0,
 }: LeaderboardTableProps) {
-  const getRankBadge = (rank: number) => {
-    if (rank === 1) {
-      return (
-        <span className="inline-flex items-center gap-1 font-mono font-black text-amber-500">
-          <Medal className="w-4 h-4 text-amber-500 fill-amber-400" />
-          <span>#01</span>
-        </span>
-      );
-    }
-    if (rank === 2) {
-      return (
-        <span className="inline-flex items-center gap-1 font-mono font-bold text-slate-400">
-          <Medal className="w-4 h-4 text-slate-400 fill-slate-300" />
-          <span>#02</span>
-        </span>
-      );
-    }
-    if (rank === 3) {
-      return (
-        <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-700">
-          <Medal className="w-4 h-4 text-amber-700 fill-amber-600" />
-          <span>#03</span>
-        </span>
-      );
-    }
-    return (
-      <span className="font-mono text-text-muted font-medium tabular-nums">
-        #{String(rank).padStart(2, "0")}
-      </span>
-    );
-  };
-
   const hasPilihan1 = Boolean(p1 && (p1.uniId || p1.acronym || p1.university));
 
   return (
@@ -166,31 +135,31 @@ export function LeaderboardTable({
             </TableHeader>
             <TableBody>
               {items.map((user, idx) => {
-                const displayRank = idx + 1;
+                const displayRank = activeTab === "nasional" ? user.rank : idx + 1;
                 const isCurrent = user.isCurrentUser;
-                const isWinner = winnerCount > 0 && user.rank > 0 && user.rank <= winnerCount;
+                const isHighlighted = highlightCount > 0 && user.rank > 0 && user.rank <= highlightCount;
                 return (
                   <TableRow
                     key={user.userId || `${user.name}-${idx}`}
                     className={`border-border/60 transition-colors ${
                       isCurrent
                         ? "bg-yellow-50 dark:bg-yellow-950/20 font-semibold"
-                        : isWinner
-                          ? "bg-amber-50/60 dark:bg-amber-950/10 hover:bg-amber-50"
+                        : isHighlighted
+                          ? "bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/50"
                           : "hover:bg-surface-muted/40"
                     }`}
                   >
                     <TableCell className="pl-6">
-                      {getRankBadge(displayRank)}
+                      <LeaderboardRankBadge rank={displayRank} />
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-text text-sm">
                           {user.name}
                         </span>
-                        {isWinner && (
+                        {isHighlighted && (
                           <span className="h-5 px-2 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold inline-flex items-center">
-                            Top {winnerCount}
+                            Top {highlightCount}
                           </span>
                         )}
                         {isCurrent && (

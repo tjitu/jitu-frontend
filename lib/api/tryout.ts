@@ -48,6 +48,7 @@ export type LeaderboardItem = {
 };
 
 export type LeaderboardData = {
+  highlightCount?: number;
   top10: LeaderboardItem[];
   all?: LeaderboardItem[];
   currentUserRank: (LeaderboardItem & {

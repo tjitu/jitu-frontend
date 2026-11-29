@@ -63,7 +63,7 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
       return NextResponse.json({ message: `Pakai ${tryout.solutionPrice} coin untuk membuka skor IRT dan peringkat.`, solutionPrice: tryout.solutionPrice }, { status: 403 });
     }
     const scheduledEndDate = tryout.scheduledEnd ? new Date(tryout.scheduledEnd) : null;
-    const prizeRows = await pool.query(`SELECT lifecycle_state($1)->'prize' AS prize`, [tryoutId]);
+    const prizeRows = await pool.query(`SELECT s->'prize' AS prize, (s->>'leaderboardHighlightCount')::integer AS "highlightCount" FROM (SELECT lifecycle_state($1) s) state`, [tryoutId]);
     const prizeConfig = prizeRows.rows[0]?.prize as { enabled?: boolean; winnerCount?: number } | undefined;
 
     // Deterministic, finalized ranking: score desc, earlier finish, attempt id.
@@ -163,6 +163,7 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
     }
 
     return NextResponse.json({
+      highlightCount: Number(prizeRows.rows[0]?.highlightCount ?? 10),
       top10: mappedLeaderboard.slice(0, 10),
       all: mappedLeaderboard,
       currentUserRank,
