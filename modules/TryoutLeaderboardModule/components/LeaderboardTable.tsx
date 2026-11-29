@@ -157,11 +157,6 @@ export function LeaderboardTable({
                         <span className="font-semibold text-text text-sm">
                           {user.name}
                         </span>
-                        {isHighlighted && (
-                          <span className="h-5 px-2 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold inline-flex items-center">
-                            Top {highlightCount}
-                          </span>
-                        )}
                         {isCurrent && (
                           <span className="h-5 px-2 rounded-full bg-yellow-400 text-black text-[11px] font-black inline-flex items-center">
                             Kamu
