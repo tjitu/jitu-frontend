@@ -5,6 +5,7 @@ import { CheckCircle2, Play, Loader2, BookOpen, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { registrationLabel } from '@/lib/growth/registration-label';
 import { TryoutDetail } from "../interface";
+import { isTryoutRegistrationClosed } from "@/lib/tryout-registration";
 import { isTryoutBeforeStart } from "@/lib/tryout-start";
 
 interface TryoutActionBarProps {
@@ -27,6 +28,8 @@ export function TryoutActionBar({
   const questionsReleased =
     tryoutData.questionsReleased !== false || Boolean(tryoutData.isSandboxPreview);
   const isWaitingQuestionRelease = isRegistered && !isInProgress && !questionsReleased;
+  const registrationClosed = !isRegistered && isTryoutRegistrationClosed(tryoutData);
+  const ended = Boolean(tryoutData.endDate && Date.parse(tryoutData.endDate) <= Date.now());
   const beforeStart = isTryoutBeforeStart(tryoutData);
 
   return (
@@ -59,7 +62,7 @@ export function TryoutActionBar({
                 ? isInProgress
                   ? "Sesi Ujian Sedang Berjalan"
                   : "Kamu Sudah Terdaftar"
-                : "Pendaftaran Tryout"}
+                : registrationClosed ? (ended ? "Periode Pendaftaran Berakhir" : "Periode Pendaftaran belum Dimulai") : "Pendaftaran Tryout"}
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-text-body max-w-xl leading-relaxed">
@@ -69,7 +72,7 @@ export function TryoutActionBar({
                 : isWaitingQuestionRelease
                   ? "Pendaftaranmu sudah tercatat. Soal ujian akan dibuka oleh panitia menjelang jadwal pelaksanaan tryout."
                   : "Waktu pengerjaan akan mulai berjalan begitu kamu menekan tombol mulai."
-              : "Daftar untuk mengakses lembar ujian tryout ini."}
+              : registrationClosed ? (ended ? "Masa pendaftaran tryout sudah berakhir." : "Pendaftaran akan tersedia saat periode pengerjaan dimulai dan campaign Instagram sudah tersedia.") : "Daftar untuk mengakses lembar ujian tryout ini."}
           </p>
         </div>
       </div>
@@ -101,7 +104,7 @@ export function TryoutActionBar({
         ) : (
           <Button
             onClick={onRegister}
-            disabled={isRegistering || isStartingAttempt}
+            disabled={registrationClosed || isRegistering || isStartingAttempt}
             variant="primary"
             size="lg"
             className="w-full sm:w-auto h-11 px-6 font-semibold"
@@ -109,7 +112,7 @@ export function TryoutActionBar({
             {isRegistering ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <span>{registrationLabel(tryoutData.verificationStatus)}</span>
+              <span>{registrationClosed ? (ended ? "Pendaftaran Berakhir" : "Belum Dibuka") : registrationLabel(tryoutData.verificationStatus)}</span>
             )}
           </Button>
         )}

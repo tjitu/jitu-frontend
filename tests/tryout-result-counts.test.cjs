@@ -57,8 +57,8 @@ test('an entirely unanswered attempt shows zero correct, zero wrong, and all emp
 });
 test('released results remain locked until access is unlocked', () => {
   const html = hero({ tryoutData: { ...data, resultsAvailable: true } });
-  assert.equal(count(html, 'Benar'), '-'); assert.equal(count(html, 'Salah'), '-'); assert.equal(count(html, 'Kosong'), '-');
-  assert.equal(count(html, 'Skor IRT'), '???');
+  assert.equal(count(html, 'Benar'), '12'); assert.equal(count(html, 'Salah'), '3'); assert.equal(count(html, 'Kosong'), '5');
+  assert.ok(!html.includes('Skor IRT'));
 });
 test('released unlocked results display empty count and score', () => {
   const html = hero({ tryoutData: { ...data, resultsAvailable: true }, isUnlocked: true });
@@ -75,7 +75,7 @@ test('subtest summaries show empty counts while review actions remain unavailabl
 });
 test('subtest released access gates still control counts and review actions', () => {
   const locked = subtests({ summaryOnly: false });
-  assert.ok(!locked.includes('Kosong')); assert.ok(locked.includes('Upgrade'));
+  assert.match(locked, /5 Kosong/); assert.ok(locked.includes('Upgrade'));
   const unlocked = subtests({ summaryOnly: false, isUnlocked: true });
   assert.match(unlocked, /5 Kosong/); assert.ok(unlocked.includes('Bahas Subtes'));
 });

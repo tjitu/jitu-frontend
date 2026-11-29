@@ -1,3 +1,5 @@
+import { useRouter } from "next/navigation";
+import { isTryoutRegistrationClosed } from "@/lib/tryout-registration";
 import { useState } from "react";
 import { toast } from "sonner";
 import { registerTryout } from "@/lib/api/exam";
@@ -9,6 +11,7 @@ export function useTryoutRegistration(
   setTryouts: React.Dispatch<React.SetStateAction<TryOutData[]>>,
   onSuccessRegistered?: (updatedTryouts: TryOutData[]) => void
 ) {
+  const router = useRouter();
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [selectedTryout, setSelectedTryout] = useState<TryOutData | null>(null);
   const [registerLoading, setRegisterLoading] = useState(false);
@@ -17,6 +20,7 @@ export function useTryoutRegistration(
   const handleRegisterClick = async (tryout: TryOutData) => {
     try {
       const detail = await getTryoutDetail(tryout.id);
+      if (isTryoutRegistrationClosed(detail)) { router.push(`/tryout/${tryout.id}`); return; }
       setSelectedTryout({ ...tryout, solutionPrice: detail.tokenCost ?? 0 });
       setRegisterError("");
       setRegisterModalOpen(true);

@@ -81,7 +81,7 @@ export function SubtestListCard({
 
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums pt-0.5">
                     <span className="text-text-muted">{category.duration} menit</span>
-                    {isFinished && (isUnlocked || summaryOnly) && (
+                    {isFinished && (
                       <>
                         <span className="text-border">·</span>
                         <span className="text-emerald-600 font-semibold">

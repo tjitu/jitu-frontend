@@ -15,8 +15,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         'registrationMethod', (SELECT method FROM "TryoutRegistration" WHERE "tryoutId"=$1 AND "userId"=$2),
         'discussionAccess', lifecycle_discussion_access($1,$2),
         'me', (SELECT jsonb_build_object('rank', r.rank, 'score', r.score, 'total', (SELECT count(*) FROM lifecycle_ranking($1)))
-               FROM lifecycle_ranking($1) r WHERE r.user_id=$2),
-        'prize', prize_claim_state($1,$2)) AS state`, [id, user.id]);
+               FROM lifecycle_ranking($1) r WHERE r.user_id=$2 AND lifecycle_discussion_access($1,$2)),
+        'prize', CASE WHEN lifecycle_discussion_access($1,$2) THEN prize_claim_state($1,$2) ELSE NULL END) AS state`, [id, user.id]);
     const state = rows[0].state;
     const lc = state.lifecycle ?? {};
     return NextResponse.json({ ...state, lifecycle: {

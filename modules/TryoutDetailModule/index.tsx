@@ -170,7 +170,7 @@ const TryoutDetailModule = () => {
         isFinished={isFinished}
         isUnlocked={isUnlocked}
         finalScore={finalScore}
-        onStart={summaryOnly ? undefined : requestStart}
+        onStart={summaryOnly || !isUnlocked ? undefined : requestStart}
       />
 
       {/* Action Bar or Result Summary */}
@@ -246,6 +246,7 @@ const TryoutDetailModule = () => {
       />
 
       <UnlockSolutionModal
+        tryoutId={tryoutData.id}
         isOpen={unlockModalOpen}
         onClose={() => setUnlockModalOpen(false)}
         onConfirm={onConfirmUnlock}

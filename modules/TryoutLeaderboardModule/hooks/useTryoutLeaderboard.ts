@@ -55,7 +55,11 @@ export function useTryoutLeaderboard() {
         setError("Skor IRT dan peringkat tersedia setelah hasil dirilis.");
         return;
       }
-      // Final score, rank and leaderboard are open to every registration method.
+      if (!detailRes.isFree && detailRes.unlockedSolutions.length === 0) {
+        router.replace(`/tryout/${encodeURIComponent(tryoutId)}?upgrade=true`);
+        return;
+      }
+      // Fetch only after the period and entitlement gates pass.
       const [lbRes, state] = await Promise.all([
         getTryoutLeaderboard(tryoutId),
         getResultsState(tryoutId).catch(() => null),

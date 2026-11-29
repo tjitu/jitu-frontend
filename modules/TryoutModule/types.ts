@@ -1,4 +1,5 @@
 export interface TryOutData {
+  registrationOpen?: boolean;
   verificationStatus?: 'PENDING_VERIFICATION' | 'APPROVED' | 'REJECTED' | null;
   id: string;
   title: string;

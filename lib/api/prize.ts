@@ -33,7 +33,7 @@ export interface ResultsState {
   registrationMethod: 'FREE' | 'COIN' | 'PREMIUM' | null;
   discussionAccess: boolean;
   me: { rank: number; score: number; total: number } | null;
-  prize: PrizeClaimState;
+  prize: PrizeClaimState | null;
 }
 
 async function parse<T>(res: Response, fallback: string): Promise<T> {

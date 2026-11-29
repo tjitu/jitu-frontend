@@ -8,6 +8,7 @@ import { PixelCoin } from "@/components/ui/pixel-coin";
 import { UniversityLogo } from "@/components/UniversityLogo";
 import { TryoutDetail } from "../interface";
 import type { LeaderboardData } from "@/lib/api/tryout";
+import { tryoutCoinShopUrl } from "@/lib/tryout-registration";
 import type { PtnTargets } from "@/lib/target";
 
 interface TryoutResultSummaryProps {
@@ -53,7 +54,7 @@ export function TryoutResultSummary({
               Buka Hasil &amp; Pembahasan
             </h3>
             <p className="text-sm text-text-body leading-relaxed">
-              Upgrade pendaftaran dengan {cost} coin untuk membuka pembahasan dan hasil {tryoutData.title}. Skor IRT dan peringkat tersedia setelah periode tryout berakhir.
+              Pakai {cost} coin untuk membuka pembahasan, skor IRT, dan peringkat {tryoutData.title}. Hasil Benar, Salah, dan Kosong tetap bisa kamu lihat.
             </p>
           </div>
 
@@ -70,7 +71,7 @@ export function TryoutResultSummary({
 
             {userBalance < cost ? (
               <Link
-                href="/shop"
+                href={tryoutCoinShopUrl(tryoutData.id)}
                 className="text-sm font-semibold text-primary hover:underline"
               >
                 Beli coin di Shop →

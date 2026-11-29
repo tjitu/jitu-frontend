@@ -1,3 +1,4 @@
+import { loadTryoutAccess } from "@/lib/server/tryout-access";
 import { areTryoutResultsAvailable } from "@/lib/tryout-results";
 import { loadResultsReleaseDate } from "@/lib/server/results-release";
 import { NextRequest, NextResponse } from "next/server";
@@ -56,6 +57,10 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
         { message: "Skor IRT dan peringkat tersedia setelah hasil dirilis." },
         { status: 403 },
       );
+    }
+    const access = (await loadTryoutAccess(pool, [tryoutId], user.id)).get(tryoutId);
+    if (!access?.hasResultAccess) {
+      return NextResponse.json({ message: `Pakai ${tryout.solutionPrice} coin untuk membuka skor IRT dan peringkat.`, solutionPrice: tryout.solutionPrice }, { status: 403 });
     }
     const scheduledEndDate = tryout.scheduledEnd ? new Date(tryout.scheduledEnd) : null;
     const prizeRows = await pool.query(`SELECT lifecycle_state($1)->'prize' AS prize`, [tryoutId]);

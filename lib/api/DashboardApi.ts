@@ -13,6 +13,7 @@ export interface UserStats {
 }
 
 export interface OngoingTryout {
+  registrationOpen?: boolean;
   verificationStatus?: 'PENDING_VERIFICATION' | 'APPROVED' | 'REJECTED' | null;
   id: string;
   title: string;
@@ -35,6 +36,7 @@ export interface OngoingTryout {
 }
 
 export interface AvailableTryout {
+  registrationOpen?: boolean;
   verificationStatus?: 'PENDING_VERIFICATION' | 'APPROVED' | 'REJECTED' | null;
   id: string;
   title: string;

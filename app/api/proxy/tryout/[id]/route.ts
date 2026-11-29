@@ -1,3 +1,4 @@
+import { loadTryoutAccess } from "@/lib/server/tryout-access";
 import { loadResultsReleaseDate } from "@/lib/server/results-release";
 import { areTryoutResultsAvailable } from "@/lib/tryout-results";
 import { canPreviewTryout } from "./_lib/can-preview-tryout";
@@ -213,11 +214,12 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
     const resultsAvailable = isSandbox
       ? Boolean(latestFinishedAttempt)
       : areTryoutResultsAvailable(releaseDate);
-    const resultAccess = Number(tryout.solutionPrice ?? 0) === 0 || unlockedSolutions.length > 0;
+    const access = (await loadTryoutAccess(pool, [id], user.id)).get(id);
+    const resultAccess = access?.hasResultAccess ?? false;
     let correctCount = 0;
     let wrongCount = 0;
     let emptyCount = 0;
-    if ((resultAccess || !resultsAvailable) && latestFinishedAttempt?.id) {
+    if (latestFinishedAttempt?.id) {
       const counts = await pool.query(
         `SELECT s."order", COUNT(q.id)::int AS total,
                 COUNT(ua.id) FILTER (WHERE ua."isCorrect" = true)::int AS correct,
@@ -256,7 +258,8 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
       startDate: tryout.scheduledStart ? new Date(tryout.scheduledStart).toISOString() : "",
       endDate: tryout.scheduledEnd ? new Date(tryout.scheduledEnd).toISOString() : "",
       isRegistered: Boolean(attempt),
-      isFree: Number(tryout.solutionPrice) === 0,
+      registrationOpen: isSandbox || canPreview || (access?.registrationOpen ?? false),
+      isFree: access?.fullyFree ?? Number(tryout.solutionPrice) === 0,
       tokenCost: Number(tryout.solutionPrice) || 0,
       unlockedSolutions,
       categories,

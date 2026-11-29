@@ -1,4 +1,14 @@
-# Free registration
+# Campaign and result access update
+
+Registration now opens automatically at the public exam start only after the admin has supplied a valid Instagram campaign URL. No confirmation/Open click is needed. Without the URL or before the start, cards show **Lihat Tryout**, and detail shows **Periode Pendaftaran belum Dimulai**. The same rule applies to Free, Coin and Premium registration. Already registered participants retain exam access when registration closes.
+
+Finished attempts always show Benar/Salah/Kosong and per-subtest counts. Before period end, no IRT/ranking/review is available. At period end, a positive solution price requires an unlock or active Premium Pass; zero-priced or fully-free tryouts include full features for every participant. Direct API requests, history/profile and dashboard score summaries enforce the same gates.
+
+For a free participant, **Beli coin** opens `/shop?tryout=<id>`. After a confirmed top-up, Shop returns to that tryout with the coin confirmation modal. Spending remains explicit. Concurrent upgrade retries deduct once, keep the existing attempt and preserve the original registration method. A visible return link also supports completing payment separately.
+
+Deploy Main DB `20261129000300_campaign_result_access` before both student applications. The migration is in `jitu-backend`; apply reviewed SQL to the existing unbaselined database. `npm run test:tryout-access` covers actual Next handlers with isolated localhost PostgreSQL and rendered card/detail/result gates. The backend lifecycle runbook documents the shared functions and prize publication behavior.
+
+# Previous registration implementation notes
 
 Dashboard, catalog and tryout detail share RegisterModal. New free registrations now open **Data Diri Peserta** first: WhatsApp number, contact email and school. Saved profile data prefills the form. A valid form enables **Lanjut ke Persyaratan**.
 

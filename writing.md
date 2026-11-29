@@ -252,6 +252,9 @@ Contoh: Rp59.000 ÷ 5 = Rp11.800 per tryout
 
 ## 9. Fact sheet (the only facts copy may use)
 
+Tryout lifecycle (updated 29 Nov 2026): registration opens automatically at the public exam start with a configured Instagram campaign URL. Otherwise cards say ?Lihat Tryout? and detail says ?Periode Pendaftaran belum Dimulai?. Benar/Salah/Kosong remain visible after completion. IRT, ranking and discussions open at period end with a free/included/purchased entitlement; a zero solution price includes full access for every participant. Free participants can buy coins, return to their tryout and confirm spending the displayed price.
+
+
 - Audience: SMA students in Jakarta preparing for SNBT/UTBK.
 - 300+ siswa, 14 sekolah.
 - Tryout #1: 16 Nov 2026. Last tryout on the site: 21 Apr 2027.

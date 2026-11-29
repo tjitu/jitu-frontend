@@ -96,6 +96,7 @@ const TryoutModule = () => {
           duration: item.duration || 195,
           isRegistered: item.isRegistered ?? false,
           verificationStatus: item.verificationStatus ?? null,
+          registrationOpen: item.registrationOpen,
           latestAttemptStatus: item.latestAttemptStatus ?? null,
           latestAttemptId: item.latestAttemptId ?? null,
           latestFinishedAttemptId: item.latestFinishedAttemptId ?? null,

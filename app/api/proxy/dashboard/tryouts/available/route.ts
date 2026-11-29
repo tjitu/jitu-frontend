@@ -1,3 +1,4 @@
+import { loadTryoutAccess } from "@/lib/server/tryout-access";
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { TRYOUT_SCHEDULE } from "@/lib/tryout-timing-sql";
@@ -58,8 +59,9 @@ export async function GET(request: NextRequest) {
            LIMIT 10`,
         );
 
+    const access = await loadTryoutAccess(pool, rows.map(row => String(row.id)), user?.id);
     const statuses = await growthStatuses(pool, user?.id, rows.map(row => String(row.id)));
-    return NextResponse.json(rows.map(row => ({ ...row, verificationStatus: statuses.get(String(row.id)) ?? null })));
+    return NextResponse.json(rows.map(row => ({ ...row, registrationOpen: access.get(String(row.id))?.registrationOpen ?? false, verificationStatus: statuses.get(String(row.id)) ?? null })));
   } catch (err) {
     console.error("GET /api/proxy/dashboard/tryouts/available error:", err);
     return NextResponse.json([]);

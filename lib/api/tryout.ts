@@ -124,6 +124,7 @@ export const getTryoutDetail = async (
 
     isRegistered: !!data.isRegistered,
     verificationStatus: data.verificationStatus ?? null,
+    registrationOpen: data.registrationOpen,
     unlockedSolutions: data.unlockedSolutions || [],
 
     benefits: data.benefits || [],

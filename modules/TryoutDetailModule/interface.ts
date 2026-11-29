@@ -1,6 +1,7 @@
 export interface TryoutDetail {
+  registrationOpen?: boolean;
   verificationStatus?: 'PENDING_VERIFICATION' | 'APPROVED' | 'REJECTED' | null;
-  unlockedSolutions: any;
+  unlockedSolutions: Array<{ id: string; userId?: string; tryOutId?: string }>;
   id: string;
   title: string;
   number: string;

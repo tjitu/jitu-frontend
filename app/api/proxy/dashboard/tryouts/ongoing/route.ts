@@ -1,4 +1,5 @@
 import { loadResultsReleaseDates } from "@/lib/server/results-release";
+import { loadTryoutAccess } from "@/lib/server/tryout-access";
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { ATTEMPT_TIMESTAMPS, TRYOUT_SCHEDULE } from "@/lib/tryout-timing-sql";
@@ -86,6 +87,7 @@ export async function GET(request: NextRequest) {
 
     const toFinishIds: string[] = [];
     const releaseDates = await loadResultsReleaseDates(pool, tryoutRows.map((row) => ({ id: String(row.id), scheduledEnd: row.scheduledEnd })));
+    const access = await loadTryoutAccess(pool, tryoutIds, user?.id);
     const results = tryoutRows.map((t) => {
       const tryoutId = String(t.id);
       const userAttempts = attemptsByTryout.get(tryoutId) || [];
@@ -119,6 +121,7 @@ export async function GET(request: NextRequest) {
           : null,
         createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : null,
         participants: Number(t.participants) || 0,
+        registrationOpen: access.get(String(t.id))?.registrationOpen ?? false,
         isRegistered: userAttempts.length > 0,
         status: progress.status,
         latestAttemptId: progress.latestAttemptId,
@@ -126,7 +129,7 @@ export async function GET(request: NextRequest) {
         resumeUrl: progress.resumeUrl,
         isWaitingTransition: progress.isWaitingTransition,
         nextSubtestOrder: progress.nextSubtestOrder,
-        score: progress.score,
+        score: access.get(tryoutId)?.hasResultAccess ? progress.score : null,
       };
     });
 

@@ -10,6 +10,7 @@ function createCompiler(aliases={}) {
   mod.require=id=>{
    if(id==='server-only')return{};
    if(id in aliases)return aliases[id];
+   if(id.endsWith('.json'))return original(id.startsWith('@/')?path.resolve(id.slice(2)):id);
    if(id.endsWith('.module.css'))return new Proxy({},{get:(_,key)=>String(key)});
    if(id.startsWith('@/'))return compile(id.slice(2));
    if(id.startsWith('.'))return compile(path.resolve(path.dirname(file),id));

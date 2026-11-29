@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
+import { TryoutCoinReturn, useTryoutCoinReturn } from "./components/TryoutCoinReturn";
 import TokenCard from "./components/TokenCard";
 import PaymentOptions from "./components/PaymentOptions";
 import { PixelCoin } from "@/components/ui/pixel-coin";
@@ -92,6 +93,7 @@ interface PendingPayment {
 }
 
 const ShopModule = () => {
+  const { returnUrl, onPaymentConfirmed } = useTryoutCoinReturn();
   const initialDashboardStats = getCachedDashboardData()?.stats;
   const [packages, setPackages] = useState<TokenPackage[]>(
     cachedShopPackages ?? []
@@ -296,7 +298,7 @@ const ShopModule = () => {
             clearInterval(pollInterval);
             toast.success("Pembayaran berhasil. Coin sudah masuk ke akunmu.");
             setIsModalOpened(false);
-            setTimeout(() => router.refresh(), 1000);
+            onPaymentConfirmed();
           } else if (
             data.status === "CANCELLED" ||
             data.status === "DECLINED"
@@ -449,7 +451,7 @@ const ShopModule = () => {
         toast.success("Pembayaran berhasil dan manfaat paket langsung aktif!");
         setIsModalLoading(false);
         setIsModalOpened(false);
-        setTimeout(() => router.refresh(), 1000);
+        onPaymentConfirmed();
         return;
       }
 
@@ -579,6 +581,7 @@ const ShopModule = () => {
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <TryoutCoinReturn href={returnUrl} />
       {/* Tabs: Beli | Menunggu (n) | Riwayat */}
       <Tabs defaultValue="buy" className="space-y-6">
         <TabsList>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { useTryoutUnlock } from "./useTryoutUnlock";
 import { TryoutDetail } from "../interface";
-import { getUserStats, invalidateDashboardCache } from "@/lib/api/DashboardApi";
+import { invalidateDashboardCache } from "@/lib/api/DashboardApi";
 import { invalidateTryoutCatalogCache } from "../../TryoutModule";
 import {
   getTryoutDetail,
@@ -13,17 +14,14 @@ import {
   LeaderboardData,
 } from "@/lib/api/tryout";
 import { startTryoutAttempt, registerTryout, TryoutStartError } from "@/lib/api/exam";
+import { isTryoutRegistrationClosed } from "@/lib/tryout-registration";
 import { isTryoutBeforeStart } from "@/lib/tryout-start";
 
 export function useTryoutDetail() {
   const router = useRouter();
-  const params = useParams();
+  const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
-
-  const tryoutId = useMemo(() => {
-    const id = (params as any)?.id;
-    return Array.isArray(id) ? id[0] : id;
-  }, [params]);
+  const tryoutId = params.id;
 
   const { data: session } = useSession();
 
@@ -46,22 +44,8 @@ export function useTryoutDetail() {
   const [registerLoading, setRegisterLoading] = useState(false);
   const [registerError, setRegisterError] = useState("");
 
-  const [unlockModalOpen, setUnlockModalOpen] = useState(false);
-  const [unlockLoading, setUnlockLoading] = useState(false);
-  const [unlockError, setUnlockError] = useState("");
-  const [userBalance, setUserBalance] = useState<number>(0);
-
-  useEffect(() => {
-    const fetchBalance = async () => {
-      try {
-        const stats = await getUserStats();
-        setUserBalance(stats.tokenBalance ?? 0);
-      } catch (e) {
-        console.error("Failed to fetch balance", e);
-      }
-    };
-    fetchBalance();
-  }, [unlockModalOpen]);
+  const unlock = useTryoutUnlock(tryoutId, tryoutData?.tokenCost ?? 0, () => { void fetchDetail(); });
+  const { setUnlockModalOpen } = unlock;
 
   const fetchDetail = async () => {
     if (!tryoutId) return;
@@ -77,16 +61,6 @@ export function useTryoutDetail() {
         setUnlockModalOpen(true);
       }
 
-      if (
-        data.resultsAvailable && !data.isSandboxAccount
-      ) {
-        try {
-          const lbData = await getTryoutLeaderboard(tryoutId);
-          setLeaderboardData(lbData);
-        } catch {
-          setLeaderboardError("Gagal memuat peringkat.");
-        }
-      }
     } catch (err: any) {
       console.error("Fetch Error:", err);
       setError(err?.message || "Data gagal dimuat. Muat ulang halaman.");
@@ -103,6 +77,29 @@ export function useTryoutDetail() {
     if (searchParams.get("belumDimulai") === "1" && tryoutData && isTryoutBeforeStart(tryoutData)) setNotStartedOpen(true);
     if (searchParams.get("soalBelumTersedia") === "1" && tryoutData?.actualQuestionCount === 0) setQuestionsUnavailableOpen(true);
   }, [searchParams, tryoutData]);
+
+  useEffect(() => {
+    if (!tryoutId || (tryoutData?.isRegistered && (tryoutData.latestAttemptStatus !== 'FINISHED' || tryoutData.resultsAvailable))) return;
+    let active = true;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      void getTryoutDetail(tryoutId).then(data => { if (active) setTryoutData(data); }).catch(() => {});
+    };
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener('focus', refresh);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [tryoutId, tryoutData?.isRegistered, tryoutData?.latestAttemptStatus, tryoutData?.resultsAvailable]);
+
+  const hasResultAccess = Boolean(tryoutData?.isFree || tryoutData?.unlockedSolutions.length);
+  useEffect(() => {
+    if (!tryoutId || !tryoutData?.resultsAvailable || !hasResultAccess || tryoutData.isSandboxAccount) {
+      setLeaderboardData(null); return;
+    }
+    let active = true;
+    void getTryoutLeaderboard(tryoutId).then(data => { if (active) setLeaderboardData(data); })
+      .catch(() => { if (active) setLeaderboardError('Gagal memuat peringkat.'); });
+    return () => { active = false; };
+  }, [tryoutId, tryoutData?.resultsAvailable, tryoutData?.isSandboxAccount, hasResultAccess]);
 
   const ensureAttempt = async (): Promise<string> => {
     if (attemptId) return attemptId;
@@ -124,6 +121,7 @@ export function useTryoutDetail() {
     try {
       const detail = await getTryoutDetail(tryoutId);
       setTryoutData(detail);
+      if (isTryoutRegistrationClosed(detail)) return;
       setRegisterError("");
       setRegisterModalOpen(true);
     } catch (error) {
@@ -150,42 +148,11 @@ export function useTryoutDetail() {
     }
   };
 
-  const onConfirmUnlock = async () => {
-    if (!tryoutId) return;
-    setUnlockLoading(true);
-    setUnlockError("");
-
-    try {
-      const res = await fetch(`/api/proxy/tryout/${tryoutId}/unlock`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ expectedSolutionPrice: tryoutData?.tokenCost ?? 0 }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 409) {
-          setUnlockModalOpen(false);
-          void fetchDetail();
-        }
-        throw new Error(data.message || "Gagal membuka pembahasan.");
-      }
-
-      toast.success(data.message || "Hasil dan pembahasan terbuka.");
-      setUnlockModalOpen(false);
-      fetchDetail();
-    } catch (e: any) {
-      setUnlockError(e.message);
-    } finally {
-      setUnlockLoading(false);
-    }
-  };
-
   const handleStart = async () => {
     setActionError("");
     try {
       if (tryoutData?.latestAttemptStatus === "FINISHED") {
+        if (!tryoutData.resultsAvailable) return;
         const finishedId = tryoutData.latestFinishedAttemptId;
         if (!finishedId) {
           setActionError("Data pembahasan belum tersedia.");
@@ -231,6 +198,7 @@ export function useTryoutDetail() {
       tryoutData.latestAttemptStatus === "FINISHED" || isCompletedSubtest;
 
     if (isReviewMode) {
+      if (!tryoutData.resultsAvailable) return;
       if (!tryoutData.isFree && tryoutData.unlockedSolutions.length === 0) {
         setUnlockModalOpen(true);
         return;
@@ -289,15 +257,10 @@ export function useTryoutDetail() {
     registerLoading,
     registerError,
     setRegisterModalOpen,
-    unlockModalOpen,
-    unlockLoading,
-    unlockError,
-    setUnlockModalOpen,
-    userBalance,
+    ...unlock,
     fetchDetail,
     handleRegister,
     onConfirmRegister,
-    onConfirmUnlock,
     handleStart,
     handleStartSubtest,
     formatDate,

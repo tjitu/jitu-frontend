@@ -9,12 +9,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Loader2, AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { tryoutCoinShopUrl } from "@/lib/tryout-registration";
 import { PixelCoin } from "@/components/ui/pixel-coin";
 
 interface UnlockSolutionModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  tryoutId: string;
   tryoutTitle: string;
   tryoutNumber?: string | number;
   tokenCost: number;
@@ -27,6 +29,7 @@ export function UnlockSolutionModal({
   isOpen,
   onClose,
   onConfirm,
+  tryoutId,
   tryoutTitle,
   tryoutNumber,
   tokenCost,
@@ -141,7 +144,7 @@ export function UnlockSolutionModal({
             <Button
               onClick={() => {
                 onClose();
-                router.push("/shop");
+                router.push(tryoutCoinShopUrl(tryoutId));
               }}
               variant="primary"
             >
