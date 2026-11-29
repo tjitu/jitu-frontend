@@ -110,7 +110,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
     finally { busyRef.current = false; setBusy(false); }
   }
 
-  const ready = Boolean(state && !state.registrationClosed && (Object.keys(state.config.items) as SocialItem[]).every(key =>
+  const ready = Boolean(state && !state.registrationClosed && (['follow', 'likeTag', 'story'] as SocialItem[]).every(key =>
     !state.config.items[key]?.enabled || !state.config.items[key]?.required || checks[key]) && validInstagram(username));
 
   function free(legacy: () => void) {
