@@ -106,6 +106,14 @@ export async function POST(request: NextRequest, { params }: TryoutParams) {
           return NextResponse.json(registration, { status: registration.verificationStatus === 'PENDING_VERIFICATION' ? 202 : 200 });
         }
       }
+      // Coin/Premium registration follows the same lifecycle opening as Free registration.
+      const paidMode = mode === 'PREMIUM' && price > 0;
+      const paidMethod = tryoutId !== 'sandbox-test-one-coin' && isUserPremiumActive(userResult.rows[0]) ? 'PREMIUM' : 'COIN';
+      let coinSpent = 0;
+      let unlockedNow = false;
+      if (paidMode && curationStatus === 'PUBLISHED') {
+        await growthQuery(client, 'SELECT lifecycle_assert_registration_open($1,$2,$3)', [tryoutId, user.id, paidMethod]);
+      }
       const existingResult = await client.query(
         `SELECT id FROM "TryOutAttempt" WHERE "userId" = $1 AND try_out_id = $2 LIMIT 1`,
         [user.id, tryoutId],
@@ -146,10 +154,16 @@ export async function POST(request: NextRequest, { params }: TryoutParams) {
              VALUES ($1, $2, $3, NOW())`,
             [randomUUID(), user.id, tryoutId],
           );
+          coinSpent = price;
+          unlockedNow = true;
         }
       }
 
-      if (mode === 'PREMIUM' && price > 0) await growthQuery(client, 'SELECT growth_finalize_paid($1,$2)', [tryoutId, user.id]);
+      if (paidMode) {
+        await growthQuery(client, 'SELECT growth_finalize_paid($1,$2)', [tryoutId, user.id]);
+        await growthQuery(client, 'SELECT lifecycle_record_registration($1,$2,$3,$4::integer)', [tryoutId, user.id, paidMethod, coinSpent]);
+        if (unlockedNow) await growthQuery(client, 'SELECT lifecycle_record_entitlement($1,$2,$3,$4::integer)', [tryoutId, user.id, paidMethod, coinSpent]);
+      }
       await client.query("COMMIT");
       return NextResponse.json({
         message: isPremium ? "Berhasil daftar dengan pembahasan." : "Berhasil mendaftar tryout",

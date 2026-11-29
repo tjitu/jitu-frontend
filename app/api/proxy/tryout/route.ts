@@ -1,3 +1,4 @@
+import { loadResultsReleaseDates } from "@/lib/server/results-release";
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { ATTEMPT_TIMESTAMPS, TRYOUT_SCHEDULE } from "@/lib/tryout-timing-sql";
@@ -108,6 +109,7 @@ export async function GET(request: NextRequest) {
 
     const toFinishIds: string[] = [];
     const verifications = await growthStatuses(pool, user?.id, rows.map(row => String(row.id)));
+    const releaseDates = await loadResultsReleaseDates(pool, rows.map((row) => ({ id: String(row.id), scheduledEnd: row.scheduledEnd })));
     const result = rows.map((t, idx) => {
       const tryoutId = String(t.id);
       const userAttempts = attemptsByTryout.get(tryoutId) || [];
@@ -120,7 +122,7 @@ export async function GET(request: NextRequest) {
             latestAttempt,
             latestFinished,
             subtestsByTryout.get(tryoutId) || [],
-            t.scheduledEnd,
+            releaseDates.get(tryoutId) ?? null,
           )
         : null;
 

@@ -12,8 +12,6 @@ const {SocialEngagementModal}=compile('components/registration-growth/social-eng
 const {RegistrationOutcomeModal}=compile('components/registration-growth/registration-outcome-modal.tsx');
 const {normalizeInstagram,validInstagram}=compile('lib/growth/types.ts');
 const {registrationLabel}=compile('lib/growth/registration-label.ts');
-const {ParticipantDetailsModal}=compile('components/registration-growth/participant-details-modal.tsx');
-const {normalizeWhatsApp,validParticipantDetails}=compile('lib/growth/participant-details.ts');
 const config={enabled:true,manualVerification:true,profileUrl:'https://www.instagram.com/jituptn/',campaignUrl:'https://www.instagram.com/p/example/',
  items:{follow:{enabled:true,required:true},likeTag:{enabled:true,required:true},story:{enabled:true,required:true}},mentionRequired:true,
  prize:{enabled:true,winners:5,type:'Saldo E-Wallet',info:''},community:{enabled:true,url:'https://example.com/community'}};
@@ -23,7 +21,7 @@ const render=(Component,value)=>renderToStaticMarkup(React.createElement(Compone
 test('social modal renders exact default copy, required input and external safe links',()=>{
  const html=render(SocialEngagementModal,flow());
  for(const text of ['Daftar Tryout Gratis','Lengkapi persyaratan berikut.','Follow Instagram @jituptn','Like &amp; tag 3 teman di postingan tryout',
-  'Share ke Instagram Story &amp; mention @jituptn','Username Instagram','usernamekamu','Gunakan akun Instagram yang sama.','Pendaftaranmu akan diverifikasi terlebih dahulu, pastikan data VALID.'])assert.ok(html.includes(text),text);
+  'Share ke Instagram Story &amp; mention @jituptn','Username Instagram','usernamekamu','Gunakan akun Instagram yang sama.','Pendaftaranmu akan diverifikasi terlebih dahulu.','Daftar Gratis'])assert.ok(html.includes(text),text);
  assert.equal((html.match(/target="_blank"/g)||[]).length,3);assert.ok(html.includes('noopener noreferrer'));
  assert.match(html,/<button[^>]+disabled/);assert.equal((html.match(/type="checkbox"/g)||[]).length,3);
 });
@@ -35,7 +33,7 @@ test('pending outcome uses actual name and never claims approval',()=>{
 });
 test('optional Story and disabled prizes remove Story warning and every winner claim',()=>{
  const value=flow();value.state.config={...config,items:{...config.items,story:{enabled:true,required:false}},prize:{...config.prize,enabled:false}};
- const html=render(RegistrationOutcomeModal,value);assert.ok(!/Hadiah|pemenang|Story masih/.test(html));assert.ok(html.includes('Gabung Komunitas JITU'));
+ const html=render(RegistrationOutcomeModal,value);assert.ok(!/Hadiah|Story masih/.test(html));assert.ok(html.includes('Gabung Komunitas JITU'));
 });
 test('disabled community is hidden; rejected outcomes show reasons and disallow closed resubmission',()=>{
  const value=flow();value.state={...value.state,registrationClosed:true,config:{...config,community:{enabled:false,url:''}},verification:{status:'REJECTED',rejectionReasons:['Belum tag 3 teman.']}};
@@ -52,19 +50,22 @@ test('registration labels preserve pending/rejected status and existing action f
  assert.equal(registrationLabel(null,'Daftar Gratis'),'Daftar Gratis');
 });
 
-test('data-first step requests WhatsApp, email and school with a disabled incomplete CTA',()=>{
- const html=render(ParticipantDetailsModal,flow({participantDetails:{phoneNumber:'',email:'student@test.invalid',school:''},participantReady:false}));
- for(const text of ['Data Diri Peserta','Nomor WhatsApp','Email','Sekolah','Pastikan nomor HP sama seperti di bio.','Lanjut ke Persyaratan'])assert.ok(html.includes(text),text);
- assert.match(html,/<button[^>]+disabled[^>]*>Lanjut ke Persyaratan/);
- assert.equal(normalizeWhatsApp('0812-3456-7890'),'+6281234567890');
- assert.ok(validParticipantDetails({phoneNumber:'081234567890',email:'student@test.invalid',school:'SMA JITU'}));
- assert.ok(!validParticipantDetails({phoneNumber:'abc',email:'student@test.invalid',school:'SMA JITU'}));
+test('free registration modal no longer asks for contact details or community membership',()=>{
+ const html=render(SocialEngagementModal,flow());
+ for(const text of ['Nomor WhatsApp','Sekolah','Komunitas','Data Diri','Kembali ke Data Diri','Ceklis jika sudah.'])assert.ok(!html.includes(text),text);
+ assert.equal((html.match(/type="checkbox"/g)||[]).length,3);
+ assert.match(html,/placeholder="usernamekamu"/);assert.ok(html.includes('aria-hidden="true">@</span>'));
 });
-test('community mode renders follow and join instructions with mandatory Instagram input',()=>{
- const value=flow();value.state.config={...config,campaignUrl:'',manualVerification:false,items:{follow:{enabled:true,required:true},likeTag:{enabled:false,required:true},story:{enabled:false,required:true},community:{enabled:true,required:true}}};
- value.checks={follow:false,community:false,likeTag:false,story:false};
+test('without a campaign only the follow requirement is shown (checklist is configurable per tryout)',()=>{
+ const value=flow();value.state.config={...config,campaignUrl:'',items:{follow:{enabled:true,required:true},likeTag:{enabled:false,required:true},story:{enabled:false,required:true}}};
  const html=render(SocialEngagementModal,value);
- for(const text of ['Ceklis jika sudah.','Follow Instagram @jituptn','Sudah join Komunitas JITU','Pastikan nomor HP sama seperti di bio.'])assert.ok(html.includes(text),text);
- assert.ok(!html.includes('Like &amp; tag'));assert.ok(!html.includes('Share ke Instagram Story'));
- assert.match(html,/<input[^>]+id="growth-instagram"[^>]+required/);assert.equal((html.match(/type="checkbox"/g)||[]).length,2);
+ assert.ok(html.includes('Follow Instagram @jituptn'));assert.ok(!html.includes('Like &amp; tag'));assert.ok(!html.includes('Share ke Instagram Story'));
+ assert.match(html,/<input[^>]+id="growth-instagram"[^>]+required/);assert.equal((html.match(/type="checkbox"/g)||[]).length,1);
+});
+test('approved outcome uses the success copy, never the verification notice, and keeps the optional community invitation',()=>{
+ const value=flow();value.state={...value.state,verification:{status:'APPROVED',rejectionReasons:[]}};
+ const html=render(RegistrationOutcomeModal,value);
+ for(const text of ['Pendaftaran Berhasil!','Kamu resmi terdaftar sebagai peserta Tryout UTBK.','Hadiah Saldo E-Wallet untuk 5 Besar!','Jangan sampai ketinggalan informasi tryout!',
+  'Update dan reminder tryout','Pengumuman hasil dan pemenang','Diskusi soal UTBK','Informasi tryout berikutnya','Gabung Komunitas JITU','Kembali ke Tryout'])assert.ok(html.includes(text),text);
+ assert.ok(!html.includes('Pastikan Instagram Story'));assert.ok(!html.includes('Menunggu Verifikasi'));
 });

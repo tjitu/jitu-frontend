@@ -10,6 +10,7 @@ import {
   LeaderboardItem,
 } from "@/lib/api/tryout";
 import { TryoutDetail } from "@/modules/TryoutDetailModule/interface";
+import { getResultsState, trackLifecycle, type PrizeClaimState, type ResultsState } from "@/lib/api/prize";
 import { parsePtnTargets, PtnChoice } from "@/lib/target";
 
 export function useTryoutLeaderboard() {
@@ -26,6 +27,7 @@ export function useTryoutLeaderboard() {
   const [tryoutData, setTryoutData] = useState<TryoutDetail | null>(null);
   const [leaderboardData, setLeaderboardData] =
     useState<LeaderboardData | null>(null);
+  const [resultsState, setResultsState] = useState<ResultsState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -50,12 +52,17 @@ export function useTryoutLeaderboard() {
       setTryoutData(detailRes);
       if (!detailRes.resultsAvailable) {
         setLeaderboardData(null);
-        setError("Skor IRT dan peringkat tersedia setelah periode tryout berakhir.");
+        setError("Skor IRT dan peringkat tersedia setelah hasil dirilis.");
         return;
       }
-      const canView = detailRes.isFree || detailRes.unlockedSolutions.length > 0;
-      const lbRes = canView ? await getTryoutLeaderboard(tryoutId) : null;
+      // Final score, rank and leaderboard are open to every registration method.
+      const [lbRes, state] = await Promise.all([
+        getTryoutLeaderboard(tryoutId),
+        getResultsState(tryoutId).catch(() => null),
+      ]);
       setLeaderboardData(lbRes);
+      setResultsState(state);
+      trackLifecycle(tryoutId, "results_viewed");
     } catch (err: any) {
       setError(err?.message || "Gagal memuat data leaderboard.");
     } finally {
@@ -127,5 +134,7 @@ export function useTryoutLeaderboard() {
     filteredItems,
     router,
     refetch: fetchAll,
+    resultsState,
+    setPrize: (prize: PrizeClaimState) => setResultsState((prev) => (prev ? { ...prev, prize } : prev)),
   };
 }

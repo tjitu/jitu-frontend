@@ -56,6 +56,7 @@ export type LeaderboardData = {
   }) | null;
   totalParticipants?: number;
   isOngoing?: boolean;
+  prize?: { enabled: boolean; winnerCount: number };
 };
 
 const extractTryoutApiError = async (

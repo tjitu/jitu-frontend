@@ -21,6 +21,8 @@ interface LeaderboardTableProps {
   p1: any;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  /** Number of prize winners to highlight (0 hides the highlight). */
+  winnerCount?: number;
 }
 
 export function LeaderboardTable({
@@ -30,6 +32,7 @@ export function LeaderboardTable({
   p1,
   searchQuery,
   onSearchChange,
+  winnerCount = 0,
 }: LeaderboardTableProps) {
   const getRankBadge = (rank: number) => {
     if (rank === 1) {
@@ -165,13 +168,16 @@ export function LeaderboardTable({
               {items.map((user, idx) => {
                 const displayRank = idx + 1;
                 const isCurrent = user.isCurrentUser;
+                const isWinner = winnerCount > 0 && user.rank > 0 && user.rank <= winnerCount;
                 return (
                   <TableRow
                     key={user.userId || `${user.name}-${idx}`}
                     className={`border-border/60 transition-colors ${
                       isCurrent
                         ? "bg-yellow-50 dark:bg-yellow-950/20 font-semibold"
-                        : "hover:bg-surface-muted/40"
+                        : isWinner
+                          ? "bg-amber-50/60 dark:bg-amber-950/10 hover:bg-amber-50"
+                          : "hover:bg-surface-muted/40"
                     }`}
                   >
                     <TableCell className="pl-6">
@@ -182,6 +188,11 @@ export function LeaderboardTable({
                         <span className="font-semibold text-text text-sm">
                           {user.name}
                         </span>
+                        {isWinner && (
+                          <span className="h-5 px-2 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold inline-flex items-center">
+                            Top {winnerCount}
+                          </span>
+                        )}
                         {isCurrent && (
                           <span className="h-5 px-2 rounded-full bg-yellow-400 text-black text-[11px] font-black inline-flex items-center">
                             Kamu

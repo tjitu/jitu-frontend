@@ -1,9 +1,9 @@
 import { areTryoutResultsAvailable } from "@/lib/tryout-results";
+import { loadResultsReleaseDate } from "@/lib/server/results-release";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAppUser } from "@/lib/server-auth";
 import { getDbPool } from "@/lib/db";
 import { parsePtnTargets, PtnChoice } from "@/lib/target";
-import { isUserPremiumActive } from "@/lib/premium";
 import { canPreviewTryout } from "../_lib/can-preview-tryout";
 
 export const dynamic = "force-dynamic";
@@ -49,77 +49,26 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
       );
     }
 
-    const solutionPrice = Number(tryout.solutionPrice ?? 0);
-    if (solutionPrice > 0 && user.role !== "ADMIN") {
-      const [unlockResult, premiumResult] = await Promise.all([
-        pool.query(
-          `SELECT 1 FROM "UnlockedSolution" WHERE "userId" = $1 AND "tryOutId" = $2 LIMIT 1`,
-          [user.id, tryoutId],
-        ),
-        pool.query(
-          `SELECT "isPremium", "premiumExpiresAt" FROM "user" WHERE id = $1 LIMIT 1`,
-          [user.id],
-        ),
-      ]);
-      const premiumPass = tryoutId !== "sandbox-test-one-coin" && isUserPremiumActive(premiumResult.rows[0]);
-      if (!premiumPass && unlockResult.rows.length === 0) {
-        return NextResponse.json(
-          { message: `Upgrade ${solutionPrice} coin untuk melihat ranking.`, solutionPrice },
-          { status: 403 },
-        );
-      }
-    }
-
-    const scheduledEndDate = tryout.scheduledEnd ? new Date(tryout.scheduledEnd) : null;
-    if (!areTryoutResultsAvailable(scheduledEndDate)) {
+    // Final IRT scores and rankings are released together, for every registration method.
+    const releaseDate = await loadResultsReleaseDate(pool, tryoutId, tryout.scheduledEnd);
+    if (!areTryoutResultsAvailable(releaseDate)) {
       return NextResponse.json(
-        { message: "Skor IRT dan peringkat tersedia setelah periode tryout berakhir." },
+        { message: "Skor IRT dan peringkat tersedia setelah hasil dirilis." },
         { status: 403 },
       );
     }
-    const isEnded = true;
+    const scheduledEndDate = tryout.scheduledEnd ? new Date(tryout.scheduledEnd) : null;
+    const prizeRows = await pool.query(`SELECT lifecycle_state($1)->'prize' AS prize`, [tryoutId]);
+    const prizeConfig = prizeRows.rows[0]?.prize as { enabled?: boolean; winnerCount?: number } | undefined;
 
-    let attempts: FinishedAttemptRow[] = [];
-    try {
-      const { rows } = await pool.query<FinishedAttemptRow>(
-        `SELECT a."userId" AS "userId",
-                u.name AS "userName",
-                u.target AS "target",
-                a.total_score AS "totalScore",
-                a.finished_at AS "finishedAt"
-         FROM "TryOutAttempt" a
-         JOIN "user" u ON u.id = a."userId"
-         WHERE a.try_out_id = $1
-           AND a.status = 'FINISHED'
-           AND COALESCE(u."isSandbox", false) = false
-         ORDER BY a.total_score DESC`,
-        [tryoutId],
-      );
-      attempts = rows;
-    } catch (error) {
-      if ((error as { code?: string })?.code !== "42703") throw error;
-      const { rows } = await pool.query<FinishedAttemptRow>(
-        `SELECT a."userId" AS "userId",
-                u.name AS "userName",
-                u.target AS "target",
-                a.total_score AS "totalScore",
-                a.finished_at AS "finishedAt"
-         FROM "TryOutAttempt" a
-         JOIN "user" u ON u.id = a."userId"
-         WHERE a.try_out_id = $1
-           AND a.status = 'FINISHED'
-         ORDER BY a.total_score DESC`,
-        [tryoutId],
-      );
-      attempts = rows;
-    }
-
-    const eligibleAttempts = isEnded && scheduledEndDate
-      ? attempts.filter(
-          (attempt) =>
-            attempt.finishedAt && new Date(attempt.finishedAt) <= scheduledEndDate,
-        )
-      : attempts;
+    // Deterministic, finalized ranking: score desc, earlier finish, attempt id.
+    const { rows: attempts } = await pool.query<FinishedAttemptRow>(
+      `SELECT r.user_id AS "userId", u.name AS "userName", u.target AS "target",
+              r.score AS "totalScore", r.finished_at AS "finishedAt"
+       FROM lifecycle_ranking($1) r JOIN "user" u ON u.id = r.user_id ORDER BY r.rank`,
+      [tryoutId],
+    );
+    const eligibleAttempts = attempts;
 
     const mappedLeaderboard = eligibleAttempts.map((attempt, index) => {
       const parsed = parsePtnTargets(attempt.target);
@@ -213,7 +162,8 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
       all: mappedLeaderboard,
       currentUserRank,
       totalParticipants: eligibleAttempts.length,
-      isOngoing: !isEnded,
+      isOngoing: false,
+      prize: { enabled: Boolean(prizeConfig?.enabled), winnerCount: Number(prizeConfig?.winnerCount ?? 0) },
     });
   } catch (error) {
     console.error("GET /api/proxy/tryout/[id]/leaderboard error:", error);

@@ -1,13 +1,14 @@
 "use client";
 
 import React from "react";
-import { ArrowLeft, Loader2, AlertCircle, Trophy, Users, Sparkles, Check, Wallet, Lock } from "lucide-react";
+import { ArrowLeft, Loader2, AlertCircle, Trophy, Users, Sparkles, Check, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useTryoutLeaderboard } from "./hooks/useTryoutLeaderboard";
 import { LeaderboardSummaryCard } from "./components/LeaderboardSummaryCard";
 import { LeaderboardTable } from "./components/LeaderboardTable";
-import { PixelCoin } from "@/components/ui/pixel-coin";
+import { PrizeClaimSection } from "@/components/prize/prize-claim-section";
+import Link from "next/link";
 
 export function TryoutLeaderboardModule() {
   const {
@@ -24,6 +25,8 @@ export function TryoutLeaderboardModule() {
     filteredItems,
     router,
     refetch,
+    resultsState,
+    setPrize,
   } = useTryoutLeaderboard();
 
   if (isLoading) {
@@ -64,29 +67,10 @@ export function TryoutLeaderboardModule() {
     );
   }
 
-  if (!tryoutData.isFree && tryoutData.unlockedSolutions.length === 0) {
-    const cost = tryoutData.tokenCost ?? 0;
-    return (
-      <div className="max-w-lg mx-auto px-4 py-12">
-        <Card className="p-8 text-center space-y-4">
-          <Lock className="w-10 h-10 text-primary mx-auto" />
-          <h1 className="text-xl font-bold text-text">Ranking terkunci</h1>
-          <p className="text-sm text-text-body">
-            Upgrade pendaftaran tryout ini untuk melihat ranking dan hasil IRT.
-          </p>
-          <Button
-            variant="primary"
-            onClick={() => router.push(`/tryout/${tryoutId}?upgrade=true`)}
-            className="inline-flex items-center gap-2"
-          >
-            <PixelCoin size={15} /> Upgrade · {cost} coin
-          </Button>
-        </Card>
-      </div>
-    );
-  }
-
   const isOngoing = leaderboardData?.isOngoing;
+  const prizeOn = Boolean(leaderboardData?.prize?.enabled);
+  const winners = leaderboardData?.prize?.winnerCount || 10;
+  const hide = (visible: boolean) => (visible ? "" : " hidden");
   const totalParticipants =
     leaderboardData?.totalParticipants || tryoutData.participants || 0;
 
@@ -195,9 +179,9 @@ export function TryoutLeaderboardModule() {
                   Leaderboard Resmi Final
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-black text-[11px] font-black uppercase tracking-wider shadow-xs">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-black text-[11px] font-black uppercase tracking-wider shadow-xs${hide(prizeOn)}`}>
                 <Sparkles className="w-3 h-3 fill-black text-black" />
-                Top 10 Reward
+                Top {winners} Reward
               </span>
             </div>
 
@@ -207,16 +191,16 @@ export function TryoutLeaderboardModule() {
                 <span>Leaderboard: {tryoutData.title}</span>
               </div>
 
-              <h1 className="text-[24px] sm:text-[30px] lg:text-[34px] font-black text-white tracking-tight leading-tight flex flex-wrap items-center gap-2">
+              <h1 className={`text-[24px] sm:text-[30px] lg:text-[34px] font-black text-white tracking-tight leading-tight flex flex-wrap items-center gap-2${hide(prizeOn)}`}>
                 <span>DAPATKAN</span>
                 <span className="bg-[#FFD13B] text-black px-2.5 sm:px-3 py-0.5 rounded-xs inline-block shadow-sm">
                   E-WALLET
                 </span>
-                <span>UNTUK 10 BESAR!</span>
+                <span>UNTUK {winners} BESAR!</span>
               </h1>
 
               <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed max-w-xl">
-                Peringkat akumulatif peserta berdasarkan perolehan Skor IRT standar SNBT UTBK. Raih posisi 10 besar nasional untuk klaim hadiah saldo E-Wallet!
+                Peringkat akumulatif peserta berdasarkan perolehan Skor IRT standar SNBT UTBK. {prizeOn ? `Raih posisi ${winners} besar nasional untuk klaim hadiah saldo E-Wallet!` : ""}
               </p>
             </div>
 
@@ -233,7 +217,7 @@ export function TryoutLeaderboardModule() {
                 <div className="w-5 h-5 rounded-full bg-yellow-400/20 text-yellow-300 flex items-center justify-center shrink-0">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                 </div>
-                <span>Hadiah E-Wallet Top 10</span>
+                <span>{prizeOn ? `Hadiah E-Wallet Top ${winners}` : "Peringkat final nasional"}</span>
               </div>
 
               <div className="flex items-center gap-2 text-[12.5px] sm:text-[13px] text-blue-100 font-medium">
@@ -252,13 +236,13 @@ export function TryoutLeaderboardModule() {
 
           {/* Right: Highlighted Reward & Participant Badge Box */}
           <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between lg:justify-center gap-3 shrink-0 pt-4 lg:pt-0 border-t border-blue-400/30 lg:border-t-0">
-            <div className="rounded-xl bg-white/10 backdrop-blur-md border border-white/20 px-5 py-4 text-left lg:text-right shadow-lg">
+            <div className={`rounded-xl bg-white/10 backdrop-blur-md border border-white/20 px-5 py-4 text-left lg:text-right shadow-lg${hide(prizeOn)}`}>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FFD13B] mb-1">
                 <Wallet className="w-3.5 h-3.5" />
                 <span>Apresiasi Juara</span>
               </div>
               <div className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
-                Top 1 – 10 Nasional
+                Top 1 – {winners} Nasional
               </div>
               <div className="text-xs text-blue-200 font-medium mt-0.5">
                 Saldo E-Wallet Resmi JITU PTN
@@ -267,6 +251,17 @@ export function TryoutLeaderboardModule() {
           </div>
         </div>
       </div>
+
+      <PrizeClaimSection tryoutId={tryoutId} prize={resultsState?.prize ?? null} onChanged={setPrize} />
+
+      {resultsState && !resultsState.discussionAccess && resultsState.registrationMethod === "FREE" && !resultsState.lifecycle.fullyFree && (
+        <p className="text-xs text-text-muted">Pembahasan tersedia untuk peserta Coin atau Premium.</p>
+      )}
+      {resultsState?.discussionAccess && (
+        <p className="text-sm">
+          <Link href={`/tryout/${tryoutId}`} className="font-semibold text-primary underline">Buka pembahasan</Link>
+        </p>
+      )}
 
       {/* User's Personal Ranking Card */}
       <LeaderboardSummaryCard
@@ -283,6 +278,7 @@ export function TryoutLeaderboardModule() {
         p1={p1}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        winnerCount={prizeOn ? winners : 0}
       />
     </div>
   );

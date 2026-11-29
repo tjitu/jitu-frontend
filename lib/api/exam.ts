@@ -71,6 +71,9 @@ export const registerTryout = async (
     throw new Error(data.message || "Gagal mendaftar tryout");
   }
 
+  if (mode === "PREMIUM" && data?.isRegistered && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("jitu:registration-success", { detail: { tryoutId } }));
+  }
   return data;
 };
 

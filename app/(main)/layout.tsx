@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import Navbar from "@/components/elements/Navbar/Navbar";
 import { usePathname } from "next/navigation";
+import { RegistrationSuccessHost } from "@/components/registration-growth/registration-success-host";
 
 const HIDDEN_NAVBAR_ROUTES = ["/"];
 
@@ -23,6 +24,7 @@ function MainLayoutInner({
       <main className={`flex-1 w-full ${!hideNavbar ? "pb-16 md:pb-0" : ""}`}>
         {children}
       </main>
+      <RegistrationSuccessHost />
     </div>
   );
 }

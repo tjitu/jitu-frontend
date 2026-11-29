@@ -3,7 +3,6 @@ import React from "react";
 import { useSession } from '@/lib/auth-client';
 import { useRegistrationGrowth } from '@/components/registration-growth/use-registration-growth';
 import { SocialEngagementModal } from '@/components/registration-growth/social-engagement-modal';
-import { ParticipantDetailsModal } from '@/components/registration-growth/participant-details-modal';
 import { RegistrationOutcomeModal } from '@/components/registration-growth/registration-outcome-modal';
 import Image from "next/image";
 import Link from "next/link";
@@ -66,8 +65,12 @@ export function RegisterModal({
       : "195 menit";
 
   const displayCost = tokenCost ?? 0;
+  const methods = flow.state?.methods;
+  const showPaid = displayCost > 0 && (methods ? methods.coin || methods.premium : true);
+  const showFree = methods ? methods.free : true;
+  const notOpen = Boolean(flow.state && !flow.state.exempt && !flow.state.isRegistered && flow.state.registrationClosed);
+  const opensAt = flow.state?.registrationOpensAt ? new Date(flow.state.registrationOpensAt) : null;
 
-  if (flow.state?.tryoutId === tryoutId && flow.stage === 'profile') return <ParticipantDetailsModal flow={flow} open={isOpen} />;
   if (flow.state?.tryoutId === tryoutId && flow.stage === 'social') return <SocialEngagementModal flow={flow} open={isOpen} />;
   if (flow.state?.tryoutId === tryoutId && flow.stage === 'outcome') return <RegistrationOutcomeModal flow={flow} open={isOpen} />;
 
@@ -170,11 +173,15 @@ export function RegisterModal({
         </div>
 
         <DialogFooter className="flex-col gap-2 pt-2 sm:flex-col sm:space-x-0">
-          {displayCost > 0 && (
+          {notOpen && <p role="status" className="w-full rounded-lg bg-surface-muted p-3 text-center text-xs text-text-muted">
+            {flow.state?.registrationPhase === 'ENDED' ? 'Pendaftaran sudah ditutup.' : 'Pendaftaran belum dibuka.'}
+            {flow.state?.registrationPhase !== 'ENDED' && opensAt ? ` Dibuka ${opensAt.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })} WIB.` : ''}
+          </p>}
+          {showPaid && (
             <Button
               variant="primary"
-              onClick={() => onConfirm("PREMIUM")}
-              disabled={isLoading}
+              onClick={() => { flow.track('registration_method_selected', undefined, 'PAID'); onConfirm("PREMIUM"); }}
+              disabled={isLoading || notOpen}
               className="w-full h-auto whitespace-normal text-xs px-5 py-3 font-semibold"
             >
               {isLoading ? "Mendaftarkan…" : (
@@ -189,10 +196,10 @@ export function RegisterModal({
               )}
             </Button>
           )}
-          <Button
-            variant={displayCost > 0 ? "outline" : "primary"}
+          {showFree && <Button
+            variant={showPaid ? "outline" : "primary"}
             onClick={() => flow.free(() => onConfirm("FREE"))}
-            disabled={isLoading || flow.busy || flow.stage === 'loading' || flow.stage === 'error'}
+            disabled={isLoading || flow.busy || notOpen || flow.stage === 'loading' || flow.stage === 'error'}
             className="w-full h-10 text-xs px-5 font-semibold"
           >
             {isLoading ? (
@@ -203,7 +210,7 @@ export function RegisterModal({
             ) : (
               displayCost > 0 ? "Daftar Gratis" : "Daftar tryout"
             )}
-          </Button>
+          </Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

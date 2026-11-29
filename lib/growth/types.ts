@@ -1,25 +1,27 @@
 export type VerificationStatus = 'PENDING_VERIFICATION' | 'APPROVED' | 'REJECTED';
-export type SocialItem = 'follow' | 'likeTag' | 'story' | 'community';
-export interface ParticipantDetails { phoneNumber: string; email: string; school: string }
+export type SocialItem = 'follow' | 'likeTag' | 'story';
+export type RegistrationMethod = 'FREE' | 'COIN' | 'PREMIUM';
 export interface GrowthConfig {
   enabled: boolean; manualVerification: boolean; profileUrl: string; campaignUrl: string;
-  items: Record<'follow' | 'likeTag' | 'story', { enabled: boolean; required: boolean }> & { community?: { enabled: boolean; required: boolean } };
+  items: Record<SocialItem, { enabled: boolean; required: boolean }>;
   mentionRequired: boolean;
   prize: { enabled: boolean; winners: number; type: string; info: string };
   community: { enabled: boolean; url: string };
 }
 export interface GrowthSubmission {
   instagramUsername: string; checklist: Record<SocialItem, boolean>; requestKey: string;
-  participantDetails: ParticipantDetails;
-  communityVersion?: number;
   sessionId: string; configVersion: number; version?: number;
 }
 export interface GrowthState {
   solutionPrice?: number;
-  communityVersion?: number;
   tryoutId: string; tryoutName: string; config: GrowthConfig; configVersion: number;
   isRegistered: boolean; exempt: boolean; registrationClosed: boolean;
-  participantDetails?: ParticipantDetails;
+  registrationPhase?: 'NOT_OPEN' | 'OPEN' | 'ENDED';
+  registrationOpensAt?: string | null;
+  registrationMethod?: RegistrationMethod | null;
+  methods?: { free: boolean; coin: boolean; premium: boolean };
+  fullyFree?: boolean;
+  resultsAvailable?: boolean;
   verification: null | {
     id: string; status: VerificationStatus; version: number; instagramUsername: string | null;
     submittedChecklist: Partial<Record<SocialItem, boolean>>;

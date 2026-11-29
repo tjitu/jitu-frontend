@@ -1,3 +1,4 @@
+import { loadResultsReleaseDate } from "@/lib/server/results-release";
 import { areTryoutResultsAvailable } from "@/lib/tryout-results";
 import { canPreviewTryout } from "./_lib/can-preview-tryout";
 import { NextRequest, NextResponse } from "next/server";
@@ -178,12 +179,13 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
       order: category.id,
       durationMinutes: category.duration,
     }));
+    const releaseDate = await loadResultsReleaseDate(pool, id, tryout.scheduledEnd);
     let progress = computeAttemptProgress(
       id,
       attempt,
       latestFinishedAttempt,
       timings,
-      isSandbox ? null : tryout.scheduledEnd,
+      isSandbox ? null : releaseDate,
     );
 
     if (progress.needAutoFinish && attempt?.id) {
@@ -204,13 +206,13 @@ export async function GET(request: NextRequest, { params }: TryoutParams) {
         attempt,
         latestFinishedAttempt,
         timings,
-        isSandbox ? null : tryout.scheduledEnd,
+        isSandbox ? null : releaseDate,
       );
     }
 
     const resultsAvailable = isSandbox
       ? Boolean(latestFinishedAttempt)
-      : areTryoutResultsAvailable(tryout.scheduledEnd);
+      : areTryoutResultsAvailable(releaseDate);
     const resultAccess = Number(tryout.solutionPrice ?? 0) === 0 || unlockedSolutions.length > 0;
     let correctCount = 0;
     let wrongCount = 0;

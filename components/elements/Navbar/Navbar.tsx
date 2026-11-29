@@ -17,6 +17,7 @@ import Link from "next/link";
 import { signOut, useSession } from "@/lib/auth-client";
 import { BACKEND_URL } from "@/lib/api";
 import { PixelCoin } from "@/components/ui/pixel-coin";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { isUserPremiumActive } from "@/lib/premium";
 import { getStudentAvatarUrl } from "@/lib/avatar";
 import BottomNav from "./BottomNav";
@@ -180,6 +181,7 @@ const Navbar = () => {
 
           {/* Right: Coins Balance (Accent Chip) + Profile Avatar + Logout */}
           <div className="flex items-center gap-2.5">
+            {userId && <NotificationBell />}
             <Link
               href="/shop"
               className="h-8 px-3 rounded-full bg-yellow-100 text-yellow-700 text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-yellow-300/60 transition-colors duration-[120ms]"
