@@ -27,7 +27,7 @@ import { PixelCoin } from "@/components/ui/pixel-coin";
 import { subtests } from "./payload";
 import { ScoreData } from "./interface";
 import { UserWithRole } from "@/lib/types";
-import { useSession, refreshSession } from "@/lib/auth-client";
+import { useSession } from "@/lib/auth-client";
 import { getPtnTargetSummary } from "@/lib/target";
 import { tryoutStartDetailUrl } from "@/lib/tryout-start";
 import {
@@ -64,7 +64,6 @@ import {
 import { HotQuestionsCard } from "./components/HotQuestionsCard";
 import { CommunityBanner } from './components/CommunityBanner';
 import { MilestoneCard } from "./components/MilestoneCard";
-import { AvatarPickerModal } from "../ProfileModule/components/AvatarPickerModal";
 import { getStudentAvatarUrl } from "@/lib/avatar";
 
 const ScoreHistoryChart = dynamic(
@@ -156,33 +155,6 @@ const DashboardModule = () => {
   );
   const [registerLoading, setRegisterLoading] = useState(false);
   const [registerError, setRegisterError] = useState("");
-
-  const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
-  const [isAvatarSaving, setIsAvatarSaving] = useState(false);
-
-  const handleSaveAvatar = async (avatarUrl: string) => {
-    setIsAvatarSaving(true);
-    try {
-      const res = await fetch(`${BACKEND_URL}/profile`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          image: avatarUrl,
-        }),
-      });
-
-      if (!res.ok) throw new Error("Gagal mengubah avatar.");
-
-      toast.success("Avatar berhasil diperbarui.");
-      await refreshSession();
-    } catch {
-      toast.error("Gagal mengubah avatar.");
-    } finally {
-      setIsAvatarSaving(false);
-    }
-  };
 
   useEffect(() => {
     if (!isPending) {
@@ -496,12 +468,9 @@ const DashboardModule = () => {
       {/* 1. TOP COMMAND & TARGET STRIP */}
       <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b border-border pb-6">
         <div className="flex items-center gap-4">
-          <div className="relative group shrink-0">
-            <div
-              className="w-14 h-14 rounded-full border border-border bg-surface-muted relative cursor-pointer overflow-hidden shadow-2xs hover:border-primary transition-colors"
-              onClick={() => setIsAvatarPickerOpen(true)}
-              title="Klik untuk memilih avatar karakter"
-            >
+          {/* Foto profil hanya ditampilkan di Beranda; penggantian ada di halaman Profil. */}
+          <div className="shrink-0">
+            <div className="w-14 h-14 rounded-full border border-border bg-surface-muted relative overflow-hidden shadow-2xs">
               <Image
                 src={getStudentAvatarUrl(session.user.image, session.user.id)}
                 alt={session.user.name}
@@ -509,9 +478,6 @@ const DashboardModule = () => {
                 className="object-cover"
                 unoptimized
               />
-              <div className="absolute inset-0 bg-[#121F47]/50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10 text-white">
-                <Sparkles className="w-4 h-4" />
-              </div>
             </div>
           </div>
 
@@ -1251,15 +1217,6 @@ const DashboardModule = () => {
         duration={195}
         isLoading={registerLoading}
         error={registerError}
-      />
-
-      <AvatarPickerModal
-        isOpen={isAvatarPickerOpen}
-        onOpenChange={setIsAvatarPickerOpen}
-        currentImage={session.user.image}
-        userId={session.user.id}
-        onSaveAvatar={handleSaveAvatar}
-        isSaving={isAvatarSaving}
       />
     </div>
   );
