@@ -26,7 +26,7 @@ export function RegistrationOutcomeModal({ flow, open }: { flow: ReturnType<type
           {pending ? `Pendaftaranmu untuk ${state.tryoutName} telah diterima.` : approved ? `Kamu resmi terdaftar sebagai peserta ${state.tryoutName}.` : state.tryoutName}
         </DialogDescription>
       </DialogHeader>
-      {pending && config.items.repost?.enabled && config.items.repost.required && <p className="text-xs text-text-muted">Pastikan like dan repost campaign dapat diperiksa oleh admin.</p>}
+      {pending && config.items.repost?.enabled && config.items.repost.required && <p className="text-xs text-text-muted">Pastikan like dan repost Feeds dapat diperiksa oleh admin.</p>}
       {rejected ? <>
         <ul className="list-disc space-y-1 pl-4 text-sm text-text-body">{state.verification?.rejectionReasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
         <Button type="button" variant="primary" className="w-full" disabled={state.registrationClosed} onClick={flow.resubmit}>Ajukan Ulang</Button>
