@@ -3,12 +3,13 @@
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import { UniversityLogo } from "@/components/UniversityLogo";
 import { PtnChoice, PtnTargets } from "@/lib/target";
 
 export interface AttemptItem {
   id: string;
+  tryoutId: string;
   title: string;
   date: string;
   score: number | null;
@@ -174,20 +175,6 @@ export function ProfileOverviewTab({
 }
 
 export function HistoryRow({ attempt }: { attempt: AttemptItem }) {
-  const statusMap: Record<
-    string,
-    { label: string; variant: "success" | "default" | "warn" }
-  > = {
-    EXCELLENT: { label: "Sangat baik", variant: "success" },
-    COMPLETED: { label: "Selesai", variant: "default" },
-    ONGOING: { label: "Berlangsung", variant: "warn" },
-  };
-
-  const st = statusMap[attempt.status] || {
-    label: attempt.status,
-    variant: "default",
-  };
-
   return (
     <div className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
       <div>
@@ -203,17 +190,9 @@ export function HistoryRow({ attempt }: { attempt: AttemptItem }) {
         </p>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Badge variant={st.variant}>{st.label}</Badge>
-        <div className="text-right min-w-[56px]">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
-            Skor
-          </div>
-          <div className="font-mono text-lg font-bold text-primary tabular-nums">
-            {attempt.score ?? "Menunggu"}
-          </div>
-        </div>
-      </div>
+      <Button asChild variant="outline" size="sm" className="shrink-0">
+        <Link href={attempt.tryoutId ? `/tryout/${encodeURIComponent(attempt.tryoutId)}` : '/tryout'}>Lihat Tryout</Link>
+      </Button>
     </div>
   );
 }

@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
     const statsRow = statsRes.rows[0];
 
     const attemptsRes = await pool.query(
-      `SELECT a.id, t.title, a.started_at as date, CASE WHEN a.status = 'FINISHED' AND (lifecycle_results_available(t.id) AND lifecycle_result_access(t.id,$1)) THEN a.total_score ELSE NULL END as score, a.status
+      `SELECT a.id, a.try_out_id AS "tryoutId", t.title, a.started_at as date, CASE WHEN a.status = 'FINISHED' AND (lifecycle_results_available(t.id) AND lifecycle_result_access(t.id,$1)) THEN a.total_score ELSE NULL END as score, a.status
        FROM "TryOutAttempt" a
        JOIN "TryOut" t ON a.try_out_id = t.id
        WHERE a."userId" = $1
@@ -91,6 +91,7 @@ export async function GET(req: NextRequest) {
       },
       attempts: attemptsRes.rows.map((row: any) => ({
         id: row.id,
+        tryoutId: row.tryoutId,
         title: row.title,
         date: row.date,
         score: row.score,
