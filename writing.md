@@ -197,7 +197,7 @@ Approved wording. Change facts only through §9.
 
 **Jadwal**
 - H2: Tryout tiap minggu mulai 16 Nov 2026. `[confirm cadence, see §9]`
-- Card: "Tryout #1 · Dibuka · 16 Nov 2026 · Gratis dikerjakan · Pembahasan 1 coin" · button "Kerjakan"
+- Cards use the published public catalog: actual title/code, start/end in WIB, lifecycle registration availability, participant count, and solution price. Show "Daftar gratis" only while registration is open, otherwise "Lihat tryout". Never hardcode example schedules or claim prizes without per-tryout data.
 - Later cards: same line, status "Segera", button "Daftar gratis". Last card title: "Tryout terakhir".
 
 **Harga**
@@ -251,6 +251,8 @@ Contoh: Rp59.000 ÷ 5 = Rp11.800 per tryout
 | Email subject | "Tryout #2 buka besok" |
 
 ## 9. Fact sheet (the only facts copy may use)
+
+- Landing schedule cards take mutable facts from `/api/proxy/tryout` as an anonymous visitor, including `scheduledStart`, `scheduledEnd`, `registrationOpen`, `solutionPrice`, and `participants`. Dates in the static copy below are historical references, not a schedule source. Missing schedules stay unannounced; missing data must never become example cards.
 
 Campaign registration: use ?Like dan repost Feeds?. Instagram Story and mention are no longer required. Admins check Like and Repost independently.
 

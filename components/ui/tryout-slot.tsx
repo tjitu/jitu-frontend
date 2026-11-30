@@ -18,6 +18,9 @@ export interface TryoutSlotItem {
   customNumberLabel?: string;
   customChipLabel?: string;
   isTeaser?: boolean;
+  scheduleLabel?: string;
+  participants?: number;
+  actionLabel?: string;
 }
 
 interface TryoutSlotCardProps {
@@ -170,6 +173,7 @@ export function TryoutSlotCard({ slot, onDark = false }: TryoutSlotCardProps) {
         >
           {slot.displayDate}
         </div>
+        {slot.scheduleLabel && <p className="text-sm text-text-muted">{slot.scheduleLabel}</p>}
 
         {/* Title & Window */}
         <div className="space-y-1 pt-3 border-t border-ink-100">
@@ -187,6 +191,9 @@ export function TryoutSlotCard({ slot, onDark = false }: TryoutSlotCardProps) {
           >
             {slot.windowLabel} · {slot.subtestInfo}
           </p>
+          {slot.participants !== undefined && (
+            <p className="text-sm text-text-muted">{slot.participants.toLocaleString('id-ID')} peserta terdaftar</p>
+          )}
         </div>
       </div>
 
@@ -197,7 +204,7 @@ export function TryoutSlotCard({ slot, onDark = false }: TryoutSlotCardProps) {
             href={slot.href ?? "/register"}
             className="w-full min-h-[44px] px-4 py-2.5 rounded-md bg-primary text-on-primary font-semibold text-[14px] inline-flex items-center justify-between hover:bg-primary-hover active:bg-primary-pressed transition-colors duration-[120ms]"
           >
-            <span>Kerjakan</span>
+            <span>{slot.actionLabel ?? 'Kerjakan'}</span>
             <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
           </Link>
         ) : slot.state === "upcoming" ? (
@@ -205,7 +212,7 @@ export function TryoutSlotCard({ slot, onDark = false }: TryoutSlotCardProps) {
             href={slot.href ?? "/register"}
             className="w-full min-h-[44px] px-4 py-2.5 rounded-md border border-border bg-surface text-text font-semibold text-[14px] inline-flex items-center justify-between hover:bg-surface-muted transition-colors duration-[120ms]"
           >
-            <span>Daftar gratis</span>
+            <span>{slot.actionLabel ?? 'Daftar gratis'}</span>
             <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
           </Link>
         ) : slot.state === "done" ? (
@@ -213,7 +220,7 @@ export function TryoutSlotCard({ slot, onDark = false }: TryoutSlotCardProps) {
             href={slot.href ?? "/login"}
             className="w-full min-h-[44px] px-4 py-2.5 rounded-md border border-border bg-surface text-text font-semibold text-[14px] inline-flex items-center justify-between hover:bg-surface-muted transition-colors duration-[120ms]"
           >
-            <span>Lihat hasil</span>
+            <span>{slot.actionLabel ?? 'Lihat hasil'}</span>
             <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
           </Link>
         ) : (

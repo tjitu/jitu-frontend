@@ -15,77 +15,12 @@ import {
   Lightbulb,
   Plus,
 } from "lucide-react";
-import { TryoutSlotCard, TryoutSlotItem } from "@/components/ui/tryout-slot";
+import { TryoutScheduleSection } from "./components/TryoutScheduleSection";
 import { PixelCoin } from "@/components/ui/pixel-coin";
 
 /* -------------------------------------------------------------------------- */
 /* Canonical Fact Sheet Data (WRITING.md Section 7 & DESIGN.md Sections 2-7)  */
 /* -------------------------------------------------------------------------- */
-
-const TRYOUT_SLOTS: TryoutSlotItem[] = [
-  {
-    id: "to-01",
-    number: 1,
-    title: "Tryout #1",
-    displayDate: "16 Nov 2026",
-    windowLabel: "Gratis dikerjakan",
-    subtestInfo: "Pembahasan 1 coin",
-    state: "open",
-    href: "/register",
-  },
-  {
-    id: "to-02",
-    number: 2,
-    title: "Tryout #2",
-    displayDate: "23 Nov 2026",
-    windowLabel: "Gratis dikerjakan",
-    subtestInfo: "Pembahasan 1 coin",
-    state: "upcoming",
-    href: "/register",
-  },
-  {
-    id: "to-03",
-    number: 3,
-    title: "Tryout #3",
-    displayDate: "30 Nov 2026",
-    windowLabel: "Gratis dikerjakan",
-    subtestInfo: "Pembahasan 1 coin",
-    state: "upcoming",
-    href: "/register",
-  },
-  {
-    id: "to-04",
-    number: 4,
-    title: "Tryout #4",
-    displayDate: "7 Des 2026",
-    windowLabel: "Gratis dikerjakan",
-    subtestInfo: "Pembahasan 1 coin",
-    state: "upcoming",
-    href: "/register",
-  },
-  {
-    id: "to-05",
-    number: 5,
-    title: "Tryout #5",
-    displayDate: "14 Des 2026",
-    windowLabel: "Gratis dikerjakan",
-    subtestInfo: "Pembahasan 1 coin",
-    state: "upcoming",
-    href: "/register",
-  },
-  {
-    id: "to-more",
-    number: 6,
-    customNumberLabel: "Tryout Mendatang",
-    title: "Rutin setiap pekan",
-    displayDate: "Tryout lainnya",
-    windowLabel: "Gratis dikerjakan",
-    subtestInfo: "Hingga UTBK",
-    state: "upcoming",
-    href: "/register",
-    isTeaser: true,
-  },
-];
 
 interface QuotaPack {
   id: string;
@@ -1712,41 +1647,7 @@ const LandingPageModule = () => {
         {/* ================================================================== */}
         {/* 4. Schedule — Jadwal Tryout (WRITING.md §7)                       */}
         {/* ================================================================== */}
-        <section id="jadwal" className="py-16 lg:py-24 bg-white border-b border-border relative overflow-hidden">
-          {/* High-Resolution Crisp White Speckled Paper Texture Background */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[url('/white-speckled-paper.svg')] bg-repeat bg-[length:450px_450px] pointer-events-none z-0"
-          />
-
-          <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 space-y-10">
-            <div className="space-y-2">
-              <div className="text-label text-primary">Jadwal tryout</div>
-              <h2 className="text-h1 text-text">
-                Tryout{" "}
-                <span className="hashtag-select-badge bg-[#FFD13B] text-black font-black px-2 py-0.5 rounded-xs inline-block selection:bg-[#FFC81F] selection:text-black">
-                  GRATIS
-                </span>{" "}
-                setiap minggu,
-              </h2>
-              <p className="text-[15px] sm:text-[16px] text-text-body font-medium">
-                (sstt.. ada hadiah ewallet untuk 5 besar setiap tryoutnya)
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {TRYOUT_SLOTS.map((slot) => (
-                <TryoutSlotCard
-                  key={slot.id}
-                  slot={{
-                    ...slot,
-                    href: isLoggedIn ? "/tryout" : slot.href,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
+        <TryoutScheduleSection />
 
 
         {/* ================================================================== */}
