@@ -1,10 +1,9 @@
 export type VerificationStatus = 'PENDING_VERIFICATION' | 'APPROVED' | 'REJECTED';
-export type SocialItem = 'follow' | 'likeTag' | 'story';
+export type SocialItem = 'follow' | 'likeTag' | 'repost';
 export type RegistrationMethod = 'FREE' | 'COIN' | 'PREMIUM';
 export interface GrowthConfig {
   enabled: boolean; manualVerification: boolean; profileUrl: string; campaignUrl: string;
   items: Record<SocialItem, { enabled: boolean; required: boolean }>;
-  mentionRequired: boolean;
   prize: { enabled: boolean; winners: number; type: string; info: string };
   community: { enabled: boolean; url: string };
 }

@@ -6,7 +6,7 @@ import { fetchGrowthState, notifyGrowthChanged, trackGrowth } from '@/lib/growth
 import { normalizeInstagram, validInstagram, type GrowthState, type SocialItem } from '@/lib/growth/types';
 
 type Stage = 'loading' | 'legacy' | 'social' | 'outcome' | 'error';
-const emptyChecks: Record<SocialItem, boolean> = { follow: false, likeTag: false, story: false };
+const emptyChecks: Record<SocialItem, boolean> = { follow: false, likeTag: false, repost: false };
 
 /** Free Registration flow: Instagram checklist + username, then manual verification. */
 export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, onChanged }: {
@@ -33,7 +33,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
       setChecks({
         follow: Boolean(value.verification?.submittedChecklist.follow),
         likeTag: Boolean(value.verification?.submittedChecklist.likeTag),
-        story: Boolean(value.verification?.submittedChecklist.story),
+        repost: Boolean(value.verification?.submittedChecklist.repost),
       });
       // Preserve checklist and username when the user switches browser tabs or reloads.
       if (storageKey && (!value.verification || value.verification.status === 'REJECTED')) {
@@ -41,7 +41,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
           const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as { username?: string; checks?: Partial<Record<SocialItem, boolean>> } | null;
           if (saved) {
             setUsername(saved.username ?? '');
-            setChecks({ follow: Boolean(saved.checks?.follow), likeTag: Boolean(saved.checks?.likeTag), story: Boolean(saved.checks?.story) });
+            setChecks({ follow: Boolean(saved.checks?.follow), likeTag: Boolean(saved.checks?.likeTag), repost: Boolean(saved.checks?.repost) });
           }
         } catch { /* Form still works when browser storage is unavailable. */ }
       }
@@ -110,7 +110,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
     finally { busyRef.current = false; setBusy(false); }
   }
 
-  const ready = Boolean(state && !state.registrationClosed && (['follow', 'likeTag', 'story'] as SocialItem[]).every(key =>
+  const ready = Boolean(state && !state.registrationClosed && (['follow', 'likeTag', 'repost'] as SocialItem[]).every(key =>
     !state.config.items[key]?.enabled || !state.config.items[key]?.required || checks[key]) && validInstagram(username));
 
   function free(legacy: () => void) {

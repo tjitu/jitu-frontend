@@ -9,7 +9,7 @@ import styles from './registration-growth.module.css';
 export function SocialEngagementModal({ flow, open }: { flow: ReturnType<typeof useRegistrationGrowth>; open: boolean }) {
   const config = flow.state!.config;
   const labels: Record<SocialItem, string> = { follow: 'Follow Instagram @jituptn', likeTag: 'Like & tag 3 teman di postingan tryout',
-    story: config.mentionRequired ? 'Share ke Instagram Story & mention @jituptn' : 'Share ke Instagram Story' };
+    repost: 'Like dan repost campaign' };
   const link = (key: SocialItem) => (key === 'follow' ? config.profileUrl : config.campaignUrl);
   return <Dialog open={open} onOpenChange={value => { if (!value) flow.close(); }}>
     <DialogContent className="sm:max-w-md max-h-dvh overflow-y-auto gap-4 p-5 sm:p-6">
