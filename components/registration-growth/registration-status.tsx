@@ -39,7 +39,6 @@ export function RegistrationStatus({ tryoutId, onOpen, onChanged }: { tryoutId: 
       {status === 'PENDING_VERIFICATION' && <Clock3 className="size-4 shrink-0 text-primary" aria-hidden="true" />}
       <span>{status === 'PENDING_VERIFICATION' ? 'Menunggu Verifikasi' : status === 'REJECTED' ? 'Pendaftaran Belum Disetujui' : 'Pendaftaran Berhasil!'}</span>
     </h2>
-    {status === 'PENDING_VERIFICATION' && <Button variant="outline" size="sm" onClick={onOpen}>Menunggu Verifikasi</Button>}
     {status === 'REJECTED' && <><ul className="list-disc space-y-1 pl-4 text-sm text-text-body">{state.verification.rejectionReasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       <Button variant="primary" size="sm" disabled={state.registrationClosed} onClick={onOpen}>Ajukan Ulang</Button></>}
     {error && <p role="alert" className="text-xs text-danger-text">{error}</p>}
