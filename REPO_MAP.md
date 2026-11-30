@@ -71,3 +71,5 @@ jitu-frontend/
 * **Leaderboard highlights**: Leaderboard `highlightCount` comes from the per-tryout lifecycle setting independently of prizes. `LeaderboardTable` highlights national Top N rows and `LeaderboardRankBadge` renders rank medals. Searching preserves the original national rank. `npm run test:leaderboard` verifies rendering boundaries, search/filter behavior and actual Next metadata.
 
 * **Campaign repost requirement**: Free registration uses canonical `repost` checks for ?Like dan repost Feeds?. Student forms, saved drafts and pending notices no longer require Story/mention. The retired Story draft key is never reused as a repost claim. Requires Main DB campaign-repost migrations before deployment.
+
+* **Registration presentation**: Social requirements show a "Ceklis jika sudah" legend and spaced touch targets. `registration-confetti.tsx` plays a full-screen, non-interactive three-second burst only after a successful Free submission; revisiting/polling status does not replay it, and reduced motion disables the effect.

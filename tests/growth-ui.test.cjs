@@ -20,7 +20,7 @@ function flow(overrides={}){return{state:{tryoutName:'Tryout UTBK',config,verifi
 const render=(Component,value)=>renderToStaticMarkup(React.createElement(Component,{open:true,flow:value}));
 test('social modal renders exact default copy, required input and external safe links',()=>{
  const html=render(SocialEngagementModal,flow());
- for(const text of ['Daftar Tryout Gratis','Lengkapi persyaratan berikut.','Follow Instagram @jituptn','Like &amp; tag 3 teman di postingan tryout',
+ for(const text of ['Daftar Tryout Gratis','Lengkapi persyaratan berikut.','Ceklis jika sudah','Follow Instagram @jituptn','Like &amp; tag 3 teman di postingan tryout',
   'Like dan repost Feeds','Username Instagram','usernamekamu','Gunakan akun Instagram yang sama.','Pendaftaranmu akan diverifikasi terlebih dahulu.','Daftar Gratis'])assert.ok(html.includes(text),text);
  assert.ok(!/Story|mention @jituptn/.test(html));
  assert.equal((html.match(/target="_blank"/g)||[]).length,3);assert.ok(html.includes('noopener noreferrer'));
@@ -53,7 +53,7 @@ test('registration labels preserve pending/rejected status and existing action f
 
 test('free registration modal no longer asks for contact details or community membership',()=>{
  const html=render(SocialEngagementModal,flow());
- for(const text of ['Nomor WhatsApp','Sekolah','Komunitas','Data Diri','Kembali ke Data Diri','Ceklis jika sudah.'])assert.ok(!html.includes(text),text);
+ for(const text of ['Nomor WhatsApp','Sekolah','Komunitas','Data Diri','Kembali ke Data Diri'])assert.ok(!html.includes(text),text);
  assert.equal((html.match(/type="checkbox"/g)||[]).length,3);
  assert.match(html,/placeholder="usernamekamu"/);assert.ok(html.includes('aria-hidden="true">@</span>'));
 });

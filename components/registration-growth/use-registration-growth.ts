@@ -14,6 +14,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
 }) {
   const [state, setState] = useState<GrowthState | null>(null), [stage, setStage] = useState<Stage>('loading');
   const [username, setUsername] = useState('');
+  const [celebrate, setCelebrate] = useState(false);
   const [checks, setChecks] = useState<Record<SocialItem, boolean>>(emptyChecks);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0);
   const busyRef = useRef(false), changed = useRef(false), requestKey = useRef(''), sessionId = useRef('');
@@ -24,7 +25,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
   useEffect(() => {
     if (!open || !tryoutId) return;
     const controller = new AbortController();
-    setStage('loading'); setError(''); changed.current = false; clicked.current = false;
+    setStage('loading'); setError(''); setCelebrate(false); changed.current = false; clicked.current = false;
     requestKey.current = crypto.randomUUID(); sessionId.current = crypto.randomUUID();
     fetchGrowthState(tryoutId, controller.signal).then(value => {
       if (controller.signal.aborted) return;
@@ -105,6 +106,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
       const result = await response.json() as GrowthState & { message?: string };
       if (!response.ok) throw new Error(result.message || 'Pendaftaran gagal. Coba lagi.');
       setState(result); setStage('outcome'); changed.current = true;
+      setCelebrate(result.verification?.status === 'PENDING_VERIFICATION' || result.verification?.status === 'APPROVED' || result.isRegistered);
       if (storageKey) try { sessionStorage.removeItem(storageKey); } catch { /* Optional browser storage. */ }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Pendaftaran gagal. Coba lagi.'); }
     finally { busyRef.current = false; setBusy(false); }
@@ -121,7 +123,7 @@ export function useRegistrationGrowth({ tryoutId, userId, open, cost, onClose, o
     setStage('social');
   }
 
-  return { state, stage, username, setUsername, checks, setChecks, error, busy, ready, submit, close, free,
+  return { state, stage, username, setUsername, checks, setChecks, error, busy, ready, celebrate, submit, close, free,
     reload: () => setRetry(value => value + 1),
     resubmit: () => { requestKey.current = crypto.randomUUID(); setError(''); setStage('social'); },
     track: (event: string, link?: string, method?: 'FREE' | 'COIN' | 'PREMIUM' | 'PAID') => trackGrowth(tryoutId, sessionId.current, event, link, method) };
