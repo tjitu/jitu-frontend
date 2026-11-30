@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   Users,
@@ -142,12 +142,7 @@ const DashboardModule = () => {
   );
   const [loading, setLoading] = useState(!cachedInitial);
 
-  const [scheduleTab, setScheduleTab] = useState<"my-tryouts" | "explore" | "history">(
-    (cachedInitial?.ongoing?.some((t) => t.isRegistered) ?? false)
-      ? "my-tryouts"
-      : "explore"
-  );
-  const tabManuallyChanged = useRef(false);
+  const [scheduleTab, setScheduleTab] = useState<"my-tryouts" | "explore" | "history">("explore");
 
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [selectedTryout, setSelectedTryout] = useState<OngoingTryout | null>(
@@ -198,12 +193,6 @@ const DashboardModule = () => {
       setScoreHistory(history);
       setDailyStatus(daily);
       setArticles(latestArticles);
-
-      if (!tabManuallyChanged.current) {
-        setScheduleTab(
-          ongoing.some((t) => t.isRegistered) ? "my-tryouts" : "explore"
-        );
-      }
 
       setCachedDashboardData({
         stats,
@@ -691,7 +680,6 @@ const DashboardModule = () => {
             currentStreak={effectiveStreak}
             bestScore={bestScore}
             onOpenScoreHistory={() => {
-              tabManuallyChanged.current = true;
               setScheduleTab("history");
               document
                 .getElementById("jadwal-tryout")
@@ -773,7 +761,6 @@ const DashboardModule = () => {
         <Tabs
           value={scheduleTab}
           onValueChange={(val) => {
-            tabManuallyChanged.current = true;
             setScheduleTab(val as "my-tryouts" | "explore" | "history");
           }}
           className="w-full space-y-6"
@@ -930,7 +917,6 @@ const DashboardModule = () => {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    tabManuallyChanged.current = true;
                     setScheduleTab("explore");
                   }}
                 >
