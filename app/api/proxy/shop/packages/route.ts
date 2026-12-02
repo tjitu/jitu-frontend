@@ -1,15 +1,48 @@
-import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
+import { NextResponse } from "next/server";
+
+interface PackageRow {
+  id: string;
+  name: string;
+  tokenAmount: number;
+  price: number;
+  isActive: boolean;
+  discountId?: string;
+  discountName?: string;
+  discountType?: string;
+  discountValue?: number;
+  badgeText?: string;
+  badgeStyle?: string;
+}
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const FALLBACK_PACKAGES = [
-  { id: "1a99923d-608c-46e9-87b6-01dff4d19daa", name: "1 coin", tokenAmount: 1, price: 15000 },
-  { id: "6f7a07c2-2080-4afe-9582-c9bfb88b438c", name: "3 coin", tokenAmount: 3, price: 39000 },
-  { id: "fc9e0493-4812-4165-8e60-9db89c436b31", name: "5 coin", tokenAmount: 5, price: 59000 },
-  { id: "10-coins-pack-best-value", name: "10 coin", tokenAmount: 10, price: 89000 },
-  { id: "f5f69e7c-9a5f-4214-917e-213a3cb000d9", name: "PTN Premium Pass", tokenAmount: 4, price: 55000 },
+  {
+    id: "1a99923d-608c-46e9-87b6-01dff4d19daa",
+    name: "1 coin",
+    tokenAmount: 1,
+    price: 15000,
+  },
+  {
+    id: "6f7a07c2-2080-4afe-9582-c9bfb88b438c",
+    name: "3 coin",
+    tokenAmount: 3,
+    price: 39000,
+  },
+  {
+    id: "fc9e0493-4812-4165-8e60-9db89c436b31",
+    name: "5 coin",
+    tokenAmount: 5,
+    price: 59000,
+  },
+  {
+    id: "10-coins-pack-best-value",
+    name: "10 coin",
+    tokenAmount: 10,
+    price: 89000,
+  },
 ];
 
 export async function GET() {
@@ -29,29 +62,35 @@ export async function GET() {
            AND d."startDate" <= NOW()
            AND d."endDate" >= NOW()
          )
-         WHERE p."isActive" = true
-         ORDER BY p.price ASC`
+         WHERE p."isActive" = true AND p.name NOT ILIKE '%pass%'
+         ORDER BY p.price ASC`,
       );
     } catch {
       // Fallback if Discount table does not exist yet
       res = await pool.query(
         `SELECT id, name, "tokenAmount", price, "isActive"
          FROM "TokenPackage"
-         WHERE "isActive" = true
-         ORDER BY price ASC`
+         WHERE "isActive" = true AND name NOT ILIKE '%pass%'
+         ORDER BY price ASC`,
       );
     }
 
     if (res.rows.length > 0) {
       // If any discount is active, calculate discounted price
-      const packages = res.rows.map((row: any) => {
+      const packages = res.rows.map((row: PackageRow) => {
         if (row.discountId && row.discountValue) {
           const originalPrice = Number(row.price);
           let finalPrice = originalPrice;
-          if (row.discountType === 'PERCENTAGE') {
-            finalPrice = Math.max(1000, Math.round(originalPrice * (1 - Number(row.discountValue) / 100)));
-          } else if (row.discountType === 'FIXED') {
-            finalPrice = Math.max(1000, originalPrice - Number(row.discountValue));
+          if (row.discountType === "PERCENTAGE") {
+            finalPrice = Math.max(
+              1000,
+              Math.round(originalPrice * (1 - Number(row.discountValue) / 100)),
+            );
+          } else if (row.discountType === "FIXED") {
+            finalPrice = Math.max(
+              1000,
+              originalPrice - Number(row.discountValue),
+            );
           }
           const savings = Math.max(0, originalPrice - finalPrice);
           return {

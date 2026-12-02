@@ -1,23 +1,12 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
-import Link from "next/link";
-import {
-  CheckCircle2,
-  Crown,
-  History,
-  Lock,
-  Search,
-  Sparkles,
-  XCircle,
-  X,
-} from "lucide-react";
 import type { PracticeHistoryItem } from "@/lib/practice-store";
+import { CheckCircle2, Crown, History, Search, X, XCircle } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PracticeHistoryRow } from "./components/PracticeHistoryRow";
 
 type PracticeHistoryTabProps = {
-  isPremium: boolean;
-  totalAnswered: number;
   isAuthenticated: boolean;
   getAuthHeaders: () => Promise<Record<string, string>>;
 };
@@ -36,8 +25,6 @@ const SUBTEST_OPTIONS = [
 ];
 
 export function PracticeHistoryTab({
-  isPremium,
-  totalAnswered,
   isAuthenticated,
   getAuthHeaders,
 }: PracticeHistoryTabProps) {
@@ -50,7 +37,7 @@ export function PracticeHistoryTab({
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const fetchHistory = useCallback(async () => {
-    if (!isPremium || !isAuthenticated) return;
+    if (!isAuthenticated) return;
     setLoading(true);
     setError("");
     try {
@@ -68,12 +55,15 @@ export function PracticeHistoryTab({
       }
       const data = await res.json();
       setItems(Array.isArray(data.items) ? data.items : []);
-    } catch (err: any) {
-      setError(err?.message || "Gagal memuat riwayat soal.");
+    } catch (err: unknown) {
+      setError(
+        (err instanceof Error ? err.message : "") ||
+          "Gagal memuat riwayat soal.",
+      );
     } finally {
       setLoading(false);
     }
-  }, [isPremium, isAuthenticated, subtest, search, getAuthHeaders]);
+  }, [isAuthenticated, subtest, search, getAuthHeaders]);
 
   useEffect(() => {
     void fetchHistory();
@@ -97,9 +87,12 @@ export function PracticeHistoryTab({
         <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
           <History className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold text-text">Masuk untuk Melihat Riwayat Latihan</h3>
+        <h3 className="text-lg font-bold text-text">
+          Masuk untuk Melihat Riwayat Latihan
+        </h3>
         <p className="text-sm text-text-muted max-w-md mx-auto">
-          Login ke akun JITU kamu untuk menyimpan progres soal yang sudah dikerjakan.
+          Login ke akun JITU kamu untuk menyimpan progres soal yang sudah
+          dikerjakan.
         </p>
         <Link
           href="/login"
@@ -107,40 +100,6 @@ export function PracticeHistoryTab({
         >
           Masuk ke Akun
         </Link>
-      </div>
-    );
-  }
-
-  if (!isPremium) {
-    return (
-      <div className="rounded-2xl border-2 border-amber-300/60 bg-gradient-to-br from-amber-50/80 via-surface to-surface p-8 text-center space-y-5 shadow-xs">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center">
-          <Lock className="w-7 h-7" />
-        </div>
-
-        <div className="space-y-2 max-w-lg mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-            <Crown className="w-3.5 h-3.5" /> Fitur Khusus Premium Pass
-          </div>
-          <h3 className="text-xl font-black text-text">
-            {totalAnswered > 0
-              ? `${totalAnswered} Soal Tersimpan di Arsip Belajar`
-              : "Arsip Riwayat & Pembahasan Soal Terkunci"}
-          </h3>
-          <p className="text-sm text-text-body leading-relaxed">
-            Aktifkan <strong>Premium Pass</strong> untuk membuka kembali seluruh riwayat soal dan pembahasan interaktif kapan saja.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-          <Link
-            href="/shop?highlight=premium-pass"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold shadow-xs transition-all"
-          >
-            <Sparkles className="w-4 h-4" />
-            Buka Riwayat dengan Premium Pass
-          </Link>
-        </div>
       </div>
     );
   }
@@ -159,7 +118,8 @@ export function PracticeHistoryTab({
                 Riwayat & Pembahasan ({items.length} Soal)
               </h3>
               <p className="text-xs text-text-muted">
-                Pelajari ulang semua soal yang pernah kamu kerjakan beserta pembahasannya.
+                Pelajari ulang semua soal yang pernah kamu kerjakan beserta
+                pembahasannya.
               </p>
             </div>
           </div>
@@ -258,7 +218,11 @@ export function PracticeHistoryTab({
               key={item.attemptId}
               item={item}
               isOpen={expandedId === item.questionId}
-              onToggle={() => setExpandedId(expandedId === item.questionId ? null : item.questionId)}
+              onToggle={() =>
+                setExpandedId(
+                  expandedId === item.questionId ? null : item.questionId,
+                )
+              }
             />
           ))}
         </div>

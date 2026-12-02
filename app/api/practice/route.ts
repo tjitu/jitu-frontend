@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAppUser } from "@/lib/server-auth";
 import {
   evaluatePracticeAnswer,
   getPracticeQuestions,
   getUserPracticeContext,
   verifySandboxPreviewToken,
 } from "@/lib/practice-store";
+import { getAuthenticatedAppUser } from "@/lib/server-auth";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +20,8 @@ export async function GET(req: NextRequest) {
     const randomParam = searchParams.get("random");
     const random = randomParam === "1" || randomParam === "true";
     const limitRaw = Number(searchParams.get("limit"));
-    const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : undefined;
+    const limit =
+      Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : undefined;
     const sandboxToken = req.headers.get("x-sandbox-token") || undefined;
 
     // Reading the question bank used to need no auth at all (only answering
@@ -29,7 +30,10 @@ export async function GET(req: NextRequest) {
     // a QC reviewer holding a short-lived Sandbox preview token for one
     // specific question.
     if (!appUser) {
-      const isSandboxTarget = String(target || "").toUpperCase().trim() === "SANDBOX";
+      const isSandboxTarget =
+        String(target || "")
+          .toUpperCase()
+          .trim() === "SANDBOX";
       const tokenCheck = isSandboxTarget
         ? await verifySandboxPreviewToken(sandboxToken)
         : { valid: false, questionId: null, createdBy: null };
@@ -38,10 +42,11 @@ export async function GET(req: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            error: "Silakan masuk ke akun terlebih dahulu untuk melihat soal latihan.",
+            error:
+              "Silakan masuk ke akun terlebih dahulu untuk melihat soal latihan.",
             requiresAuth: true,
           },
-          { status: 401 }
+          { status: 401 },
         );
       }
     }
@@ -60,11 +65,11 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, ...feed });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("GET /api/practice error:", err);
     return NextResponse.json(
       { success: false, error: "Gagal mengambil soal latihan." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -73,7 +78,8 @@ export async function POST(req: NextRequest) {
   try {
     const appUser = await getAuthenticatedAppUser(req).catch(() => null);
     const body = await req.json();
-    const { questionId, selectedOptionId, inputText, revealOnly, sandbox } = body || {};
+    const { questionId, selectedOptionId, inputText, revealOnly, sandbox } =
+      body || {};
     const sandboxRequested = Boolean(sandbox);
     const sandboxToken = req.headers.get("x-sandbox-token") || undefined;
 
@@ -87,10 +93,11 @@ export async function POST(req: NextRequest) {
           return NextResponse.json(
             {
               success: false,
-              error: "Sesi pratinjau Sandbox tidak valid atau kedaluwarsa. Login akun Sandbox atau buka ulang dari Control Center.",
+              error:
+                "Sesi pratinjau Sandbox tidak valid atau kedaluwarsa. Login akun Sandbox atau buka ulang dari Control Center.",
               requiresAuth: true,
             },
-            { status: 401 }
+            { status: 401 },
           );
         }
         const ctx = await getUserPracticeContext(appUser.id);
@@ -100,7 +107,7 @@ export async function POST(req: NextRequest) {
               success: false,
               error: "Akun ini belum memiliki akses Sandbox QC.",
             },
-            { status: 403 }
+            { status: 403 },
           );
         }
       }
@@ -108,17 +115,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "Silakan masuk ke akun terlebih dahulu untuk menjawab soal dan mengakses pembahasan.",
+          error:
+            "Silakan masuk ke akun terlebih dahulu untuk menjawab soal dan mengakses pembahasan.",
           requiresAuth: true,
         },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     if (!questionId) {
       return NextResponse.json(
         { success: false, error: "questionId is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -127,41 +135,40 @@ export async function POST(req: NextRequest) {
       selectedOptionId ? String(selectedOptionId) : null,
       {
         userId: appUser?.id || null,
-        inputText: inputText !== undefined && inputText !== null ? String(inputText) : null,
+        inputText:
+          inputText !== undefined && inputText !== null
+            ? String(inputText)
+            : null,
         revealOnly: Boolean(revealOnly),
         sandbox: sandboxRequested,
         sandboxTokenValid,
-      }
+      },
     );
 
     if (result.notFound) {
-      return NextResponse.json({ success: false, error: "Soal tidak ditemukan." }, { status: 404 });
-    }
-
-    if (result.limitReached) {
       return NextResponse.json(
-        {
-          success: false,
-          ...result,
-          error: "Kuota harian 10 soal untuk akun gratis sudah tercapai hari ini.",
-        },
-        { status: 403 }
+        { success: false, error: "Soal tidak ditemukan." },
+        { status: 404 },
       );
     }
 
     if (result.answerRequired) {
       return NextResponse.json(
-        { success: false, ...result, error: "Pilih atau isi jawaban terlebih dahulu." },
-        { status: 400 }
+        {
+          success: false,
+          ...result,
+          error: "Pilih atau isi jawaban terlebih dahulu.",
+        },
+        { status: 400 },
       );
     }
 
     return NextResponse.json({ success: true, ...result });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("POST /api/practice error:", err);
     return NextResponse.json(
       { success: false, error: "Gagal mengevaluasi jawaban." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

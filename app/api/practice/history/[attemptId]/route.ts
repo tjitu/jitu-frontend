@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAppUser } from "@/lib/server-auth";
 import { getPracticeHistory } from "@/lib/practice-store";
+import { getAuthenticatedAppUser } from "@/lib/server-auth";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   req: NextRequest,
-  context: { params: Promise<{ attemptId: string }> }
+  context: { params: Promise<{ attemptId: string }> },
 ) {
   try {
     const appUser = await getAuthenticatedAppUser(req).catch(() => null);
@@ -14,20 +14,26 @@ export async function GET(
 
     const { attemptId } = await context.params;
     if (!/^[0-9a-f-]{36}$/i.test(attemptId)) {
-      return NextResponse.json({ error: "Soal tidak ditemukan." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Soal tidak ditemukan." },
+        { status: 404 },
+      );
     }
 
     const history = await getPracticeHistory(appUser.id, { attemptId });
-    if (history.locked) {
-      return NextResponse.json({ error: "Riwayat hanya tersedia untuk PTN Pass." }, { status: 403 });
-    }
     const item = history.items[0];
     if (!item) {
-      return NextResponse.json({ error: "Soal tidak ditemukan." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Soal tidak ditemukan." },
+        { status: 404 },
+      );
     }
     return NextResponse.json({ item });
   } catch (err) {
     console.error("GET /api/practice/history/[attemptId] error:", err);
-    return NextResponse.json({ error: "Gagal mengambil pembahasan soal." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Gagal mengambil pembahasan soal." },
+      { status: 500 },
+    );
   }
 }

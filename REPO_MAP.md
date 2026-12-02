@@ -57,6 +57,8 @@ jitu-frontend/
 * `/sandbox` lists two private test tryouts for sandbox users; `/api/sandbox/test-tryouts` resets only their own attempts and solution unlocks for those packages.
 * The sandbox action on tryout detail uses `POST /api/proxy/tryout/[id]/restart` to replace the caller's progress with a fresh registration and preserve solution access.
 * Practice questions use `PracticeQuestionText` for passages, stanzas and stems. Shared list rendering and short-answer guidance live in `lib/content-lists.ts` and `lib/question-guidance.ts`.
+* **Practice access**: All signed-in students have unlimited practice, every subtest, and their own answer history. `lib/practice/` separates feed, evaluation, history, context and Sandbox permissions behind `lib/practice-store.ts`. `LatihanModule/hooks/` owns state, question loading, answers and Sandbox actions; its components render the arena and filters. Account subscription flags do not limit practice. `npm run test:practice` covers access and UI behavior.
+* **Retired Premium Pass**: Landing and Shop show coin packages only; Next catalog and checkout reject Pass packages. Existing payment history and previously purchased tryout entitlements remain supported. Landing sections and Shop payment hooks/dialogs are split into scoped files.
 * Dashboard stats are aggregated in `lib/dashboard-stats.ts` from submitted practice, daily and tryout answers. Streak days follow Asia/Jakarta and IRT scores come from finished tryouts.
 * Shop payment reconciliation uses `lib/midtrans-server.ts`; `lib/free-voucher-payment.ts` handles atomic free-voucher redemption.
 

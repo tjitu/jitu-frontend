@@ -72,7 +72,6 @@ export default function PracticeHistoryDetail({ attemptId }: { attemptId: string
         <div className="rounded-2xl border border-border bg-surface p-8 text-center space-y-4">
           <p className="text-sm text-text-body">{error || "Soal tidak ditemukan."}</p>
           {errorStatus === 401 && <Link href="/login" className="text-sm font-bold text-primary hover:underline">Masuk ke Akun</Link>}
-          {errorStatus === 403 && <Link href="/shop?highlight=premium-pass" className="text-sm font-bold text-primary hover:underline">Lihat PTN Pass</Link>}
         </div>
       ) : (
         <>
